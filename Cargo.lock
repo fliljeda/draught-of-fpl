@@ -309,7 +309,6 @@ dependencies = [
  "axum",
  "clap",
  "futures",
- "log",
  "reqwest",
  "serde",
  "serde_json",
