@@ -4,11 +4,10 @@ use std::sync::{Arc, RwLock};
 use std::time;
 
 use crate::propcomp;
-use crate::storage::table::H2HMatch as TableH2HMatch;
-use crate::storage::table::PlayStatus as PlayerPlayStatus;
-use crate::storage::table::Player as TablePlayer;
-use crate::storage::table::Position;
-use crate::storage::table::{Entry as TableEntry, H2HInfo, ProjectedPointsExplanation, Scoring};
+use crate::storage::table::{
+    H2HInfo, PlayStatus, Position, ProjectedPointsExplanation, Scoring, TableEntry, TableH2HMatch,
+    TablePlayer,
+};
 use crate::storage::{FplEndpoints, LeagueTable};
 
 pub async fn league_table_computer(
@@ -257,7 +256,7 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
             has_upcoming_fixtures,
             news,
             status,
-            play_status: PlayerPlayStatus::Unknown,
+            play_status: PlayStatus::Unknown,
         };
         players.push(player);
     }
@@ -273,7 +272,7 @@ fn calculate_projected_points(players: &[TablePlayer]) -> i32 {
         .filter(|p| {
             matches!(
                 p.play_status,
-                PlayerPlayStatus::Playing | PlayerPlayStatus::SubbedIn { subbed_with: _ }
+                PlayStatus::Playing | PlayStatus::SubbedIn { subbed_with: _ }
             )
         })
         .map(|p| p.projected_points)
@@ -289,7 +288,7 @@ fn calculate_projected_point_explanation(
         .filter(|p| {
             matches!(
                 p.play_status,
-                PlayerPlayStatus::Playing | PlayerPlayStatus::SubbedIn { subbed_with: _ }
+                PlayStatus::Playing | PlayStatus::SubbedIn { subbed_with: _ }
             )
         })
         .for_each(|p| {
@@ -301,12 +300,12 @@ fn calculate_projected_point_explanation(
                     None
                 };
 
-                let subbed_pts_opt =
-                    if let PlayerPlayStatus::SubbedIn { subbed_with: _ } = p.play_status {
-                        Some(p.points)
-                    } else {
-                        None
-                    };
+                let subbed_pts_opt = if let PlayStatus::SubbedIn { subbed_with: _ } = p.play_status
+                {
+                    Some(p.points)
+                } else {
+                    None
+                };
 
                 if bonus_opt.is_some() || subbed_pts_opt.is_some() {
                     let x = ProjectedPointsExplanation {
@@ -335,10 +334,10 @@ fn calculate_play_status(players: &mut [TablePlayer]) {
     // First pass: Set initial statuses
     for player in players.iter_mut() {
         if player.on_field && (player.has_played || !player.fixtures_finished) {
-            player.play_status = PlayerPlayStatus::Playing;
+            player.play_status = PlayStatus::Playing;
         }
         if !player.on_field {
-            player.play_status = PlayerPlayStatus::Benched;
+            player.play_status = PlayStatus::Benched;
         }
     }
 
@@ -371,8 +370,8 @@ fn calculate_play_status(players: &mut [TablePlayer]) {
             .iter()
             .filter(|p| {
                 p.team_pos == *pos
-                    && (p.play_status == PlayerPlayStatus::Playing
-                        || matches!(p.play_status, PlayerPlayStatus::SubbedIn { .. }))
+                    && (p.play_status == PlayStatus::Playing
+                        || matches!(p.play_status, PlayStatus::SubbedIn { .. }))
             })
             .count();
 
@@ -420,8 +419,8 @@ fn calculate_play_status(players: &mut [TablePlayer]) {
         .iter()
         .filter(|p| {
             p.team_pos != Position::Gk
-                && (p.play_status == PlayerPlayStatus::Playing
-                    || matches!(p.play_status, PlayerPlayStatus::SubbedIn { .. }))
+                && (p.play_status == PlayStatus::Playing
+                    || matches!(p.play_status, PlayStatus::SubbedIn { .. }))
         })
         .count();
 
@@ -485,12 +484,12 @@ fn calculate_play_status(players: &mut [TablePlayer]) {
     // Apply all substitutions
     for sub in subs {
         if let Some(p) = players.iter_mut().find(|p| p.id == sub.player_in) {
-            p.play_status = PlayerPlayStatus::SubbedIn {
+            p.play_status = PlayStatus::SubbedIn {
                 subbed_with: sub.player_out,
             };
         }
         if let Some(p) = players.iter_mut().find(|p| p.id == sub.player_out) {
-            p.play_status = PlayerPlayStatus::SubbedOff {
+            p.play_status = PlayStatus::SubbedOff {
                 subbed_with: sub.player_in,
             };
         }
@@ -499,9 +498,9 @@ fn calculate_play_status(players: &mut [TablePlayer]) {
     // Set remaining unknown statuses
     for p in players
         .iter_mut()
-        .filter(|p| p.play_status == PlayerPlayStatus::Unknown)
+        .filter(|p| p.play_status == PlayStatus::Unknown)
     {
-        p.play_status = PlayerPlayStatus::Playing;
+        p.play_status = PlayStatus::Playing;
     }
 }
 
