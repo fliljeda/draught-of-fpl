@@ -13,7 +13,7 @@ use crate::storage::{FplEndpoints, LeagueTable};
 
 pub async fn league_table_computer(
     lock: Arc<RwLock<LeagueTable>>,
-    endpoints_lock: Arc<RwLock<FplEndpoints>>,
+    endpoints_lock: Arc<RwLock<Arc<FplEndpoints>>>,
 ) {
     loop {
         {
@@ -28,10 +28,11 @@ pub async fn league_table_computer(
 
 async fn update_league_table(
     lock: &Arc<RwLock<LeagueTable>>,
-    endpoints_lock: &Arc<RwLock<FplEndpoints>>,
+    endpoints_lock: &Arc<RwLock<Arc<FplEndpoints>>>,
 ) {
+    // Cloning the Arc shares the data instead of copying it
     let endpoints = match endpoints_lock.read() {
-        Ok(e) => (*e).clone(),
+        Ok(e) => Arc::clone(&e),
         Err(e) => {
             tracing::error!(
                 "Could not grab read lock for endpoints in computer thread, {}",
@@ -527,7 +528,7 @@ mod tests {
         // Players missing from bootstrap-static make computing panic
         let mut broken_endpoints = good_endpoints.clone();
         broken_endpoints.static_info.elements.clear();
-        let endpoints_lock = Arc::new(RwLock::new(broken_endpoints));
+        let endpoints_lock = Arc::new(RwLock::new(Arc::new(broken_endpoints)));
 
         update_league_table(&table_lock, &endpoints_lock).await;
         assert_eq!(table_lock.read().unwrap().name, "Test League");
@@ -536,7 +537,7 @@ mod tests {
         // The data is good again on the next fetch
         let mut new_endpoints = good_endpoints;
         new_endpoints.details.league.name = String::from("New name");
-        *endpoints_lock.write().unwrap() = new_endpoints;
+        *endpoints_lock.write().unwrap() = Arc::new(new_endpoints);
 
         update_league_table(&table_lock, &endpoints_lock).await;
         assert_eq!(table_lock.read().unwrap().name, "New name");

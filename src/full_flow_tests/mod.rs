@@ -83,7 +83,7 @@ fn get_table(snapshot: &str) -> Value {
         let table = computer::compute_new_league_table(&endpoints);
 
         let state = AppState {
-            endpoints: Arc::new(RwLock::new(endpoints)),
+            endpoints: Arc::new(RwLock::new(Arc::new(endpoints))),
             table: Arc::new(RwLock::new(table)),
         };
         let app = build_router(state, format!("{root}/www/vue"));
