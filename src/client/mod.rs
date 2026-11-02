@@ -11,11 +11,9 @@ use std::io::prelude::*;
 pub const FPL_API_BASE: &str = "https://draft.premierleague.com/api";
 pub const DEFAULT_LOCAL_API_BASE: &str = "/fpl/api";
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub enum ClientError {
     Reqwest(String),
-    Internal(String),
     Http(String),
     Local(String),
     Json(String),
@@ -24,7 +22,6 @@ pub enum ClientError {
 impl fmt::Display for ClientError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            ClientError::Internal(msg) => write!(f, "Internal client error: {}", msg),
             ClientError::Reqwest(msg) => write!(f, "Reqwest lib error: {}", msg),
             ClientError::Http(msg) => write!(f, "HTTP error: {}", msg),
             ClientError::Local(msg) => write!(f, "Local error: {}", msg),
@@ -41,7 +38,6 @@ impl error::Error for ClientError {
 
 // TODO: Change to enum Local(), Web()
 pub struct Client {
-    #[allow(dead_code)]
     http_client: ReqwestClient,
     local: bool,
     local_url: Option<String>,
@@ -168,7 +164,6 @@ impl Client {
 // High level FPL fetch methods
 impl Client {
     /* Fetches from /league/xxx/details endpoint */
-    #[allow(dead_code)]
     pub async fn get_league_details(&self, league_code: &u32) -> Result<Details, ClientError> {
         let url = format!(
             "{api_base}/league/{league}/details",
@@ -181,7 +176,6 @@ impl Client {
         Ok(details)
     }
 
-    #[allow(dead_code)]
     /* Fetches from /game endpoint */
     pub async fn get_game(&self) -> Result<Game, ClientError> {
         let url = format!("{api_base}/game", api_base = self.get_base_url());
@@ -191,7 +185,6 @@ impl Client {
         Ok(game)
     }
 
-    #[allow(dead_code)]
     /* Fetches from /entry/{team_code}/event/{gw} endpoint */
     pub async fn get_team_gw(&self, team: &u32, gw: &u32) -> Result<TeamGw, ClientError> {
         let url = format!(
@@ -205,7 +198,6 @@ impl Client {
         Ok(team_gw)
     }
 
-    #[allow(dead_code)]
     pub async fn get_multiple_teams_gw(
         &self,
         teams: &[u32],
@@ -227,7 +219,6 @@ impl Client {
         m
     }
 
-    #[allow(dead_code)]
     /* Fetches from /entry/{team_code}/public endpoint */
     pub async fn get_team_info(&self, team: &u32) -> Result<TeamInfo, ClientError> {
         let url = format!(
@@ -240,7 +231,6 @@ impl Client {
         Ok(team_info)
     }
 
-    #[allow(dead_code)]
     pub async fn get_multiple_teams_info(
         &self,
         teams: &[u32],
@@ -264,7 +254,6 @@ impl Client {
         m
     }
 
-    #[allow(dead_code)]
     /* Fetches from event/{gw}/live endpoint */
     pub async fn get_gw_points_live(&self, gw: &u32) -> Result<Live, ClientError> {
         let url = format!(
@@ -278,7 +267,6 @@ impl Client {
         Ok(live)
     }
 
-    #[allow(dead_code)]
     /* Fetches from /bootstrap-static endpoint */
     pub async fn get_static(&self) -> Result<StaticInfo, ClientError> {
         let url = format!(
