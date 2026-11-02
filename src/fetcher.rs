@@ -75,7 +75,7 @@ pub async fn fetch_new_endpoints(
     let retries = 3;
     let retry_delay_ms = 1000;
     let game = fetch_game_with_retries(client, retries, retry_delay_ms);
-    let details = fetch_details_with_retries(client, retries, &league_code, retry_delay_ms);
+    let details = fetch_details_with_retries(client, retries, league_code, retry_delay_ms);
     let (game, details): (Option<Game>, Option<Details>) = join!(game, details);
 
     // Without the current GW we don't know which live data and picks to fetch. Skipping them
@@ -104,11 +104,11 @@ pub async fn fetch_new_endpoints(
 
     // Handle results when returned
     let live = match gw {
-        Some(gw) => handle_error_into_option(client.get_gw_points_live(&gw).await),
+        Some(gw) => handle_error_into_option(client.get_gw_points_live(gw).await),
         None => None,
     };
     let team_gws_res = match gw {
-        Some(gw) => client.get_multiple_teams_gw(&teams, &gw).await,
+        Some(gw) => client.get_multiple_teams_gw(&teams, gw).await,
         None => HashMap::new(),
     };
     let team_infos_res = team_infos_res.await;
@@ -162,7 +162,7 @@ async fn fetch_game_with_retries(
 async fn fetch_details_with_retries(
     client: &Client,
     mut retries: i32,
-    league_code: &u32,
+    league_code: u32,
     retry_wait_ms: u64,
 ) -> Option<Details> {
     let mut err: Option<ClientError> = None;

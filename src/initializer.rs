@@ -82,7 +82,7 @@ pub async fn initialize_app_context(client: &Client, league_id: u32) -> AppConte
     game.current_event
         .expect("No game week found when initializing appContext, must be preseason!");
     let details = client
-        .get_league_details(&league_id)
+        .get_league_details(league_id)
         .await
         .expect("Something went wrong with parsing league details in initialization");
 

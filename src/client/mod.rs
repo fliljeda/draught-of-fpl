@@ -164,7 +164,7 @@ impl Client {
 // High level FPL fetch methods
 impl Client {
     /* Fetches from /league/xxx/details endpoint */
-    pub async fn get_league_details(&self, league_code: &u32) -> Result<Details, ClientError> {
+    pub async fn get_league_details(&self, league_code: u32) -> Result<Details, ClientError> {
         let url = format!(
             "{api_base}/league/{league}/details",
             api_base = self.get_base_url(),
@@ -186,7 +186,7 @@ impl Client {
     }
 
     /* Fetches from /entry/{team_code}/event/{gw} endpoint */
-    pub async fn get_team_gw(&self, team: &u32, gw: &u32) -> Result<TeamGw, ClientError> {
+    pub async fn get_team_gw(&self, team: u32, gw: u32) -> Result<TeamGw, ClientError> {
         let url = format!(
             "{api_base}/entry/{team}/event/{gw}",
             api_base = self.get_base_url(),
@@ -201,11 +201,11 @@ impl Client {
     pub async fn get_multiple_teams_gw(
         &self,
         teams: &[u32],
-        gw: &u32,
+        gw: u32,
     ) -> HashMap<u32, Result<TeamGw, ClientError>> {
         let futures = teams
             .iter()
-            .map(|team_id| self.get_team_gw(team_id, gw))
+            .map(|team_id| self.get_team_gw(*team_id, gw))
             .collect::<Vec<_>>();
 
         let team_gws: Vec<Result<TeamGw, ClientError>> = join_all(futures).await;
@@ -220,7 +220,7 @@ impl Client {
     }
 
     /* Fetches from /entry/{team_code}/public endpoint */
-    pub async fn get_team_info(&self, team: &u32) -> Result<TeamInfo, ClientError> {
+    pub async fn get_team_info(&self, team: u32) -> Result<TeamInfo, ClientError> {
         let url = format!(
             "{api_base}/entry/{team}/public",
             api_base = self.get_base_url(),
@@ -237,7 +237,7 @@ impl Client {
     ) -> HashMap<u32, Result<TeamInfo, ClientError>> {
         let futures = teams
             .iter()
-            .map(|team_id| self.get_team_info(team_id))
+            .map(|team_id| self.get_team_info(*team_id))
             .collect::<Vec<_>>();
 
         let team_infos: Vec<Result<TeamInfo, ClientError>> = join_all(futures).await;
@@ -255,7 +255,7 @@ impl Client {
     }
 
     /* Fetches from event/{gw}/live endpoint */
-    pub async fn get_gw_points_live(&self, gw: &u32) -> Result<Live, ClientError> {
+    pub async fn get_gw_points_live(&self, gw: u32) -> Result<Live, ClientError> {
         let url = format!(
             "{api_base}/event/{gw}/live",
             api_base = self.get_base_url(),
