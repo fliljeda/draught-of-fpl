@@ -11,7 +11,6 @@ use crate::storage::table::Position;
 use crate::storage::table::{Entry as TableEntry, H2HInfo, ProjectedPointsExplanation, Scoring};
 use crate::storage::{FplEndpoints, LeagueTable};
 
-#[allow(dead_code)]
 pub async fn league_table_computer(
     lock: Arc<RwLock<LeagueTable>>,
     endpoints_lock: Arc<RwLock<FplEndpoints>>,

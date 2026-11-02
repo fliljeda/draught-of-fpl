@@ -10,7 +10,6 @@ use crate::storage::endpoints::FplEndpointsUpdate;
 use crate::storage::FplEndpoints;
 use crate::structs::*;
 
-#[allow(dead_code)]
 pub async fn endpoint_cache_fetcher(
     client: Client,
     endpoints_lock: Arc<RwLock<FplEndpoints>>,
