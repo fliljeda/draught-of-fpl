@@ -29,7 +29,7 @@ pub struct Element {
     pub status: String,
     pub penalties_missed: Option<i32>,
     pub id: u32,
-    pub element_type: i32,
+    pub element_type: u32,
     pub news_updated: Option<i32>,
     pub chance_of_playing_this_round: Option<i32>,
     pub dreamteam_count: Option<i32>,
@@ -37,7 +37,7 @@ pub struct Element {
     pub red_cards: Option<i32>,
     pub chance_of_playing_next_round: Option<i32>,
     pub ict_index: Option<String>,
-    pub code: Option<i32>,
+    pub code: Option<u32>,
     pub added: Option<String>,
     pub second_name: String,
     pub squad_number: Option<i32>,
@@ -60,7 +60,7 @@ pub struct Element {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ElementType {
-    pub id: Option<i32>,
+    pub id: Option<u32>,
     pub singular_name: Option<String>,
     pub singular_name_short: Option<String>,
     pub plural_name: Option<String>,
@@ -88,18 +88,18 @@ pub struct Events {
 pub struct EventData {
     pub average_entry_score: Option<i32>,
     pub deadline_time: Option<String>,
-    pub id: Option<i32>,
+    pub id: Option<u32>,
     pub name: Option<String>,
     pub finished: Option<bool>,
-    pub highest_scoring_entry: Option<i32>,
+    pub highest_scoring_entry: Option<u32>,
     pub waivers_time: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Fixture {
-    pub id: Option<i32>,
+    pub id: Option<u32>,
     pub started: Option<bool>,
-    pub code: Option<i32>,
+    pub code: Option<u32>,
     pub finished: Option<bool>,
     pub finished_provisional: Option<bool>,
     pub kickoff_time: Option<String>,
@@ -107,9 +107,9 @@ pub struct Fixture {
     pub provisional_start_time: Option<bool>,
     pub team_a_score: Option<i32>,
     pub team_h_score: Option<i32>,
-    pub event: Option<i32>,
-    pub team_a: Option<i32>,
-    pub team_h: Option<i32>,
+    pub event: Option<u32>,
+    pub team_a: Option<u32>,
+    pub team_h: Option<u32>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -208,7 +208,7 @@ pub struct Ui {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Team {
-    pub code: i32,
+    pub code: u32,
     pub id: u32,
     pub name: String,
     pub short_name: String,

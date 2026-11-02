@@ -55,7 +55,7 @@ pub struct Fixture {
     pub id: u32,
     pub started: bool,
     pub stats: Vec<FixtureStats>,
-    pub code: Option<i32>,
+    pub code: Option<u32>,
     pub finished: bool,
     pub finished_provisional: bool,
     pub kickoff_time: Option<String>,
@@ -63,9 +63,9 @@ pub struct Fixture {
     pub provisional_start_time: Option<bool>,
     pub team_a_score: Option<i32>,
     pub team_h_score: Option<i32>,
-    pub event: Option<i32>,
-    pub team_a: Option<i32>,
-    pub team_h: Option<i32>,
+    pub event: Option<u32>,
+    pub team_a: Option<u32>,
+    pub team_h: Option<u32>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
