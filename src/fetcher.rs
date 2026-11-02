@@ -15,6 +15,7 @@ pub async fn endpoint_cache_fetcher(
     endpoints_lock: Arc<RwLock<Arc<FplEndpoints>>>,
     context: Arc<crate::AppContext>,
 ) {
+    let client = Arc::new(client);
     let mut static_info_last_fetch: Option<time::Instant> = None;
     loop {
         let app_context = context.deref().clone();
@@ -29,7 +30,25 @@ pub async fn endpoint_cache_fetcher(
         }
 
         tracing::debug!("Fetching new endpoints");
-        let new = fetch_new_endpoints(&client, app_context, &mut static_info_last_fetch).await;
+        // Fetching in its own task means a panic only fails this cycle. The current data stays
+        // in place and the next cycle runs as normal.
+        let cycle_client = Arc::clone(&client);
+        let mut last_fetch = static_info_last_fetch;
+        let fetch = tokio::spawn(async move {
+            let new = fetch_new_endpoints(&cycle_client, app_context, &mut last_fetch).await;
+            (new, last_fetch)
+        });
+        let new = match fetch.await {
+            Ok((new, last_fetch)) => {
+                static_info_last_fetch = last_fetch;
+                new
+            }
+            Err(e) => {
+                tracing::error!("Fetching endpoints failed, keeping the current data: {}", e);
+                continue;
+            }
+        };
+
         match endpoints_lock.write() {
             Ok(mut t) => {
                 tracing::trace!("Grabbed the lock");
