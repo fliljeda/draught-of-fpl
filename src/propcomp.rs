@@ -33,7 +33,7 @@ pub fn get_player_team_id(endpoints: &FplEndpoints, player_id: u32) -> u32 {
 }
 
 pub fn get_player_position(endpoints: &FplEndpoints, player_id: u32) -> u32 {
-    get_player_from_static(endpoints, player_id).element_type as u32
+    get_player_from_static(endpoints, player_id).element_type
 }
 
 pub fn get_player_points(endpoints: &FplEndpoints, player_id: u32) -> i32 {
@@ -109,7 +109,7 @@ pub fn compute_player_team(endpoints: &FplEndpoints, player_id: u32) -> TableTea
         id: team.id,
         name: String::from(&team.name),
         short_name: String::from(&team.short_name),
-        code: team.code as u32,
+        code: team.code,
         shirt_url: format!(
             "https://draft.premierleague.com/dist/img/shirts/standard/shirt_{}-36.png",
             team.code

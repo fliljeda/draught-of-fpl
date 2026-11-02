@@ -9,7 +9,7 @@ pub struct TeamGw {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Pick {
-    pub element: i32,
+    pub element: u32,
     pub position: i32,
     pub is_captain: Option<bool>,
     pub is_vice_captain: Option<bool>,
@@ -18,7 +18,7 @@ pub struct Pick {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Substitution {
-    pub element_in: i32,
-    pub element_out: i32,
-    pub event: i32,
+    pub element_in: u32,
+    pub element_out: u32,
+    pub event: u32,
 }
