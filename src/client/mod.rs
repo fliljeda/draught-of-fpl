@@ -5,8 +5,6 @@ use serde::de;
 use std::collections::HashMap;
 use std::error;
 use std::fmt;
-use std::fs::File;
-use std::io::prelude::*;
 
 pub const FPL_API_BASE: &str = "https://draft.premierleague.com/api";
 pub const DEFAULT_LOCAL_API_BASE: &str = "/fpl/api";
@@ -36,11 +34,16 @@ impl error::Error for ClientError {
     }
 }
 
-// TODO: Change to enum Local(), Web()
 pub struct Client {
     http_client: ReqwestClient,
-    local: bool,
-    local_url: Option<String>,
+    source: Source,
+}
+
+// Where the client reads the FPL API from
+enum Source {
+    Web,
+    // A folder laid out like the API's URL paths, e.g. <folder>/game
+    Local(String),
 }
 
 fn deserialize_endpoint_struct<'a, T>(s: &'a str) -> Result<T, ClientError>
@@ -67,8 +70,7 @@ impl Client {
 
         let client = Client {
             http_client: reqwest_client,
-            local: false,
-            local_url: None,
+            source: Source::Web,
         };
 
         Ok(client)
@@ -76,61 +78,29 @@ impl Client {
 
     pub fn new_local(local_url: Option<String>) -> Result<Client, ClientError> {
         let mut client = Client::new()?;
-        client.set_local(true);
-        client.local_url = local_url;
+        let folder = local_url.unwrap_or_else(|| String::from(DEFAULT_LOCAL_API_BASE));
+        client.source = Source::Local(folder);
         Ok(client)
     }
 
-    pub fn is_local(&self) -> bool {
-        self.local
-    }
-
-    pub fn set_local(&mut self, local: bool) {
-        self.local = local;
-    }
-
     fn get_base_url(&self) -> &str {
-        if self.is_local() {
-            if let Some(url) = &self.local_url {
-                url.as_str()
-            } else {
-                DEFAULT_LOCAL_API_BASE
-            }
-        } else {
-            FPL_API_BASE
+        match &self.source {
+            Source::Web => FPL_API_BASE,
+            Source::Local(folder) => folder,
         }
     }
 
     async fn get(&self, path: &str) -> Result<String, ClientError> {
-        if self.is_local() {
-            self.fetch_file(path).await
-        } else {
-            self.fetch_web(path).await
+        match self.source {
+            Source::Web => self.fetch_web(path).await,
+            Source::Local(_) => self.fetch_file(path).await,
         }
     }
 
     async fn fetch_file(&self, path: &str) -> Result<String, ClientError> {
-        let mut file = match File::open(path) {
-            Ok(f) => f,
-            Err(e) => {
-                return Err(ClientError::Local(format!(
-                    "Error opening file with path {} {}",
-                    path, e
-                )))
-            }
-        };
-        let mut contents = String::new();
-        match file.read_to_string(&mut contents) {
-            Ok(_) => {}
-            Err(e) => {
-                return Err(ClientError::Local(format!(
-                    "Error reading file contents into string: {}",
-                    e
-                )))
-            }
-        }
-
-        Ok(contents)
+        tokio::fs::read_to_string(path)
+            .await
+            .map_err(|e| ClientError::Local(format!("Error reading file {}: {}", path, e)))
     }
 
     async fn fetch_web(&self, path: &str) -> Result<String, ClientError> {
@@ -314,7 +284,7 @@ mod tests {
     #[ignore] //Expensive
     async fn web_test_client() -> Result<(), ClientError> {
         let client = Client::new().unwrap();
-        assert!(!client.local);
+        assert!(matches!(client.source, Source::Web));
         assert_eq!(client.get_base_url(), FPL_API_BASE);
 
         let game = client.get_game();
