@@ -33,7 +33,7 @@ struct Cli {
 
 #[derive(Clone)]
 pub struct AppState {
-    endpoints: Arc<RwLock<FplEndpoints>>,
+    endpoints: Arc<RwLock<Arc<FplEndpoints>>>,
     table: Arc<RwLock<LeagueTable>>,
 }
 
@@ -62,7 +62,7 @@ async fn main() {
 
     let table = computer::compute_new_league_table(&endpoints);
 
-    let endpoints = Arc::new(RwLock::new(endpoints));
+    let endpoints = Arc::new(RwLock::new(Arc::new(endpoints)));
     let endpoints_fetch_clone = Arc::clone(&endpoints);
     let endpoints_compute_clone = Arc::clone(&endpoints);
 

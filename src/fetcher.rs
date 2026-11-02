@@ -12,7 +12,7 @@ use crate::structs::*;
 
 pub async fn endpoint_cache_fetcher(
     client: Client,
-    endpoints_lock: Arc<RwLock<FplEndpoints>>,
+    endpoints_lock: Arc<RwLock<Arc<FplEndpoints>>>,
     context: Arc<crate::AppContext>,
 ) {
     let mut static_info_last_fetch: Option<time::Instant> = None;
@@ -33,7 +33,8 @@ pub async fn endpoint_cache_fetcher(
         match endpoints_lock.write() {
             Ok(mut t) => {
                 tracing::trace!("Grabbed the lock");
-                t.update(new);
+                // Copies the data first only if the computer is still using the old version
+                Arc::make_mut(&mut t).update(new);
             }
             Err(e) => {
                 tracing::error!("Could not grab write lock for endpoints: {}", e);
