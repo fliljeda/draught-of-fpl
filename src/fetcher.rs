@@ -71,11 +71,8 @@ pub async fn fetch_new_endpoints(
     let league_code = context.league_id;
     let teams = context.team_ids;
 
-    //let (game, details) = fetch_game_and_details_with_retries(client, &league_code).await;
-    let retries = 3;
-    let retry_delay_ms = 1000;
-    let game = fetch_game_with_retries(client, retries, retry_delay_ms);
-    let details = fetch_details_with_retries(client, retries, league_code, retry_delay_ms);
+    let game = fetch_with_retries("Game", || client.get_game());
+    let details = fetch_with_retries("Details", || client.get_league_details(league_code));
     let (game, details): (Option<Game>, Option<Details>) = join!(game, details);
 
     // Without the current GW we don't know which live data and picks to fetch. Skipping them
@@ -134,53 +131,21 @@ pub async fn fetch_new_endpoints(
     }
 }
 
-async fn fetch_game_with_retries(
-    client: &Client,
-    mut retries: i32,
-    retry_wait_ms: u64,
-) -> Option<Game> {
-    let mut err: Option<ClientError> = None;
-    while retries > 0 {
-        let details = client.get_game().await;
-        match details {
-            Ok(g) => {
-                return Some(g);
+// Tries a fetch up to 3 times, 1 second apart, and logs the last error if all of them fail
+async fn fetch_with_retries<T, F, Fut>(name: &str, fetch: F) -> Option<T>
+where
+    F: Fn() -> Fut,
+    Fut: std::future::Future<Output = Result<T, ClientError>>,
+{
+    let tries = 3;
+    for attempt in 1..=tries {
+        match fetch().await {
+            Ok(value) => return Some(value),
+            Err(e) if attempt == tries => {
+                tracing::error!("Error fetching {} after {} tries: {}", name, tries, e);
             }
-            Err(e) => {
-                err = Some(e);
-                retries -= 1;
-            }
+            Err(_) => tokio::time::sleep(time::Duration::from_secs(1)).await,
         }
-        tokio::time::sleep(time::Duration::from_millis(retry_wait_ms)).await;
-    }
-    if let Some(e) = err {
-        tracing::error!("Error fetching Game. \nGame: {}", e);
-    }
-    None
-}
-
-async fn fetch_details_with_retries(
-    client: &Client,
-    mut retries: i32,
-    league_code: u32,
-    retry_wait_ms: u64,
-) -> Option<Details> {
-    let mut err: Option<ClientError> = None;
-    while retries > 0 {
-        let details = client.get_league_details(league_code).await;
-        match details {
-            Ok(d) => {
-                return Some(d);
-            }
-            Err(e) => {
-                err = Some(e);
-                retries -= 1;
-            }
-        }
-        tokio::time::sleep(time::Duration::from_millis(retry_wait_ms)).await;
-    }
-    if let Some(e) = err {
-        tracing::error!("Error fetching Details. \nDetails: {}", e);
     }
     None
 }
