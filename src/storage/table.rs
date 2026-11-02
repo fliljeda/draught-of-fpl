@@ -4,7 +4,7 @@ use std::collections::HashMap;
 #[derive(Serialize, Deserialize, Debug)]
 pub struct LeagueTable {
     // An array of the entries of the draft league
-    pub entries: Vec<Entry>,
+    pub entries: Vec<TableEntry>,
 
     // The code of the draft league
     pub code: u32,
@@ -16,11 +16,11 @@ pub struct LeagueTable {
     pub scoring: Scoring,
 
     // Only present if league is H2H. A map between gameweek and a vector of unordered matches.
-    pub matches: Option<HashMap<u32, Vec<H2HMatch>>>,
+    pub matches: Option<HashMap<u32, Vec<TableH2HMatch>>>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct Entry {
+pub struct TableEntry {
     // The code of the team
     pub team_code: u32,
 
@@ -47,7 +47,7 @@ pub struct Entry {
     pub owner_name: String,
 
     // Array containing detailed information of each player
-    pub players: Vec<Player>,
+    pub players: Vec<TablePlayer>,
 
     // Struct containing H2H information
     pub h2h_info: Option<H2HInfo>,
@@ -66,7 +66,7 @@ pub struct ProjectedPointsExplanation {
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct Player {
+pub struct TablePlayer {
     // The ID of the player
     pub id: u32,
 
@@ -77,7 +77,7 @@ pub struct Player {
     pub display_name: String,
 
     // The team the player plays for
-    pub team: Team,
+    pub team: TableTeam,
 
     // The position the player has on FPL
     pub team_pos: Position,
@@ -93,7 +93,7 @@ pub struct Player {
     pub projected_points: i32,
 
     // An array containing the sources of the points of the player (not including projected points)
-    pub point_sources: Vec<PointSource>,
+    pub point_sources: Vec<TablePointSource>,
 
     // Whether or not the player is on the field either selected by the team owner or if
     // substituted in
@@ -123,14 +123,14 @@ pub struct Player {
     pub play_status: PlayStatus,
 }
 
-impl Player {
+impl TablePlayer {
     pub fn selected_on_bench(&self) -> bool {
         self.pick_number >= 12
     }
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct Team {
+pub struct TableTeam {
     // The team ID. Identifies the team in the FPL Json structures
     pub id: u32,
 
@@ -172,7 +172,7 @@ impl Position {
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct PointSource {
+pub struct TablePointSource {
     // The name of this point source (eg. Goals scored/Assists/Clean sheets)
     pub name: String,
 
@@ -207,7 +207,7 @@ impl Scoring {
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct H2HMatch {
+pub struct TableH2HMatch {
     pub gw: u32,
     pub league_entry_1: u32,
     pub league_entry_2: u32,

@@ -6,7 +6,7 @@
 // understood what the difference is, but they both are used for different
 // parts of the FPL api.
 use crate::storage::{
-    table::{InjuryStatus, PointSource as TablePointSource, Scoring, Team as TableTeam},
+    table::{InjuryStatus, Scoring, TablePointSource, TableTeam},
     FplEndpoints,
 };
 use crate::structs::{
