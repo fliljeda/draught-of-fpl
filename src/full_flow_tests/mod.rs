@@ -80,7 +80,7 @@ fn get_table(snapshot: &str) -> Value {
 
         let context = initializer::initialize_app_context(&client, LEAGUE_ID).await;
         let endpoints = fetcher::fetch_and_initialize_endpoints(&client, context).await;
-        let table = computer::compute_new_league_table(endpoints.clone()).unwrap();
+        let table = computer::compute_new_league_table(&endpoints);
 
         let state = AppState {
             endpoints: Arc::new(RwLock::new(endpoints)),
