@@ -105,7 +105,7 @@ Base: `https://draft.premierleague.com/api`. Endpoints used: `/game`,
   `standings` and H2H `matches`. Convert with `propcomp::get_team_id_from_entry_id` /
   `get_entry_id_from_team_id`.
 - **`live.elements[id].explain`** is `Vec<[points_vec, fixture_id]>` — index 0 is the
-  list of point sources, index 1 is the fixture id (see `PointsOrFixture`).
+  list of point sources, index 1 is the fixture id (read into the `Explain` tuple struct).
 - **Picks:** `position` 1–11 is the starting XI, 12–15 the bench in priority order.
   `subs` lists auto-subs FPL has already made.
 - **Bonus points** were already in FPL's live data during matches, including a match in

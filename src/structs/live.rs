@@ -9,19 +9,15 @@ pub struct Live {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Element {
-    //IMPORTAN TO NOTE ABOUT EXPLAIN IS THAT THE INSIDE VEC IS JUST DUMMY ELEMENT TO HOLD
-    //EITHER A VECTOR OF POINTSOURCES AND WHAT FIXTURE WHEN ON INDEX 0 AND 1 RESPECTIVELY
-    //SO: explain[x][0] is array of point sources, explain[x][1] is the fixture id
-    pub explain: Vec<Vec<PointsOrFixture>>,
+    // One per fixture the player has this gameweek
+    pub explain: Vec<Explain>,
     pub stats: Stats,
 }
 
+// A player's point sources in one fixture, and the fixture id. FPL sends it as a two-item
+// array, [[point sources...], fixture id], which serde reads straight into this tuple struct.
 #[derive(Serialize, Deserialize, Debug, Clone)]
-#[serde(untagged)]
-pub enum PointsOrFixture {
-    Points(Vec<Point>),
-    Fixture(u32),
-}
+pub struct Explain(pub Vec<Point>, pub u32);
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Point {

@@ -11,9 +11,7 @@ use crate::storage::{
 };
 use crate::structs::{
     live::{
-        Element as LiveElement, Fixture as LiveFixture, FixtureStat, Point as LivePoint,
-        PointsOrFixture,
-        PointsOrFixture::{Fixture, Points},
+        Element as LiveElement, Explain, Fixture as LiveFixture, FixtureStat, Point as LivePoint,
     },
     staticinfo::Element as StaticElement,
     teamgw::{Pick as TeamGwPick, TeamGw},
@@ -171,33 +169,14 @@ pub fn get_player_point_sources(endpoints: &FplEndpoints, player_id: u32) -> Vec
     point_sources
 }
 
-// The body of this function may look stupid. But the data structure chosen by the FPL team is stupid
-fn calculate_point_sources(fixtures: &[Vec<PointsOrFixture>], fixture_id: u32) -> Vec<LivePoint> {
-    let fixture = fixtures
+// The player's point sources in one fixture. The fixture ids come from the same explain list,
+// so a fixture without point sources does not happen in practice.
+fn calculate_point_sources(explain: &[Explain], fixture_id: u32) -> Vec<LivePoint> {
+    explain
         .iter()
-        .find(|x| {
-            x.iter().any(|y| {
-                if let Fixture(n) = y {
-                    *n == fixture_id
-                } else {
-                    false
-                }
-            })
-        })
-        .unwrap_or_else(|| {
-            panic!(
-                "Could not find fixture {} when computing point sources (parsing explain object)",
-                fixture_id
-            )
-        });
-
-    let mut point_sources = Vec::new();
-    for pof in fixture {
-        if let Points(points) = pof {
-            point_sources = points.to_vec();
-        }
-    }
-    point_sources
+        .find(|fixture| fixture.1 == fixture_id)
+        .map(|fixture| fixture.0.clone())
+        .unwrap_or_default()
 }
 
 // Calculate bonus points
@@ -254,13 +233,11 @@ pub fn get_player_current_fixtures(endpoints: &FplEndpoints, player_id: u32) -> 
 
 pub fn get_player_current_fixture_ids(endpoints: &FplEndpoints, player_id: u32) -> Vec<u32> {
     let player_live = get_player_from_live(endpoints, player_id);
-    let mut fixtures: Vec<u32> = Vec::new();
-    for x in player_live.explain.iter() {
-        if let Fixture(id) = x[1] {
-            fixtures.push(id);
-        }
-    }
-    fixtures
+    player_live
+        .explain
+        .iter()
+        .map(|fixture| fixture.1)
+        .collect()
 }
 
 pub fn get_league_name(endpoints: &FplEndpoints) -> String {
