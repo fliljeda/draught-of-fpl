@@ -40,7 +40,11 @@ pub struct AppState {
 // Use four worker threads to make sure the two spawned tasks do not starve the main server task, even if they fail to yield.
 #[tokio::main(flavor = "multi_thread", worker_threads = 4)]
 async fn main() {
-    tracing_subscriber::fmt::init();
+    // RUST_LOG sets the log level, e.g. RUST_LOG=draught_of_fpl=debug. Without it, INFO.
+    let log_filter = tracing_subscriber::EnvFilter::builder()
+        .with_default_directive(tracing_subscriber::filter::LevelFilter::INFO.into())
+        .from_env_lossy();
+    tracing_subscriber::fmt().with_env_filter(log_filter).init();
     let cli = Cli::parse();
     let app_config = initializer::AppConfig::initialize(cli.config_source);
 
