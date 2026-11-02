@@ -2,7 +2,12 @@ use std::ops::Deref;
 use std::sync::{Arc, RwLock};
 
 use axum::{
-    extract::Path, extract::State, http::StatusCode, response::IntoResponse, routing::get, Router,
+    extract::Path,
+    extract::State,
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::get,
+    Json, Router,
 };
 use clap::Parser;
 use tower_http::cors::CorsLayer;
@@ -126,24 +131,13 @@ async fn get_player(
     }
 }
 
-async fn get_table(
-    State(state): State<AppState>,
-) -> Result<impl IntoResponse, (StatusCode, String)> {
+async fn get_table(State(state): State<AppState>) -> Response {
     match state.table.read() {
-        Ok(t) => match serde_json::to_string(t.deref()) {
-            Ok(json) => Ok((
-                StatusCode::OK,
-                [(axum::http::header::CONTENT_TYPE, "application/json")],
-                json,
-            )),
-            Err(_) => Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                String::from("Failed to serialize league table"),
-            )),
-        },
-        Err(_) => Err((
+        Ok(table) => Json(&*table).into_response(),
+        Err(_) => (
             StatusCode::INTERNAL_SERVER_ERROR,
-            String::from("Error reading league table"),
-        )),
+            "Error reading league table",
+        )
+            .into_response(),
     }
 }
