@@ -60,9 +60,7 @@ async fn main() {
     let endpoints =
         fetcher::fetch_and_initialize_endpoints(&client, app_context.deref().clone()).await;
 
-    let initialize_table_endpoints = endpoints.clone();
-    let table = computer::compute_new_league_table(initialize_table_endpoints)
-        .expect("Failed to compute league table in main");
+    let table = computer::compute_new_league_table(&endpoints);
 
     let endpoints = Arc::new(RwLock::new(endpoints));
     let endpoints_fetch_clone = Arc::clone(&endpoints);

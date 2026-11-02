@@ -44,7 +44,7 @@ async fn update_league_table(
     tracing::debug!("Computing new league table");
     // Computing in its own task means a panic only fails this attempt. The previous table
     // stays in place and the next attempt may succeed once the data has been refetched.
-    let new_table = match tokio::spawn(async move { compute_new_league_table(endpoints) }).await {
+    let new_table = match tokio::spawn(async move { compute_new_league_table(&endpoints) }).await {
         Ok(new_table) => new_table,
         Err(e) => {
             tracing::error!(
@@ -55,32 +55,29 @@ async fn update_league_table(
         }
     };
 
-    if let Some(new_table) = new_table {
-        match lock.write() {
-            Ok(mut t) => {
-                tracing::trace!("Grabbed the league table lock");
-                *t = new_table;
-            }
-            Err(e) => {
-                tracing::error!("Could not grab write lock for table: {}", e);
-            }
-        };
-    }
+    match lock.write() {
+        Ok(mut t) => {
+            tracing::trace!("Grabbed the league table lock");
+            *t = new_table;
+        }
+        Err(e) => {
+            tracing::error!("Could not grab write lock for table: {}", e);
+        }
+    };
 }
 
-pub fn compute_new_league_table(endpoints: FplEndpoints) -> Option<LeagueTable> {
-    let mut entries = compute_league_entries(&endpoints);
+pub fn compute_new_league_table(endpoints: &FplEndpoints) -> LeagueTable {
+    let mut entries = compute_league_entries(endpoints);
     entries.sort_by_key(|x| std::cmp::Reverse(x.total_points));
 
-    let matches = compute_all_league_matches(&endpoints);
-    let table = LeagueTable {
+    let matches = compute_all_league_matches(endpoints);
+    LeagueTable {
         entries,
-        code: propcomp::get_league_id(&endpoints),
-        name: propcomp::get_league_name(&endpoints),
-        scoring: propcomp::get_league_scoring(&endpoints),
+        code: propcomp::get_league_id(endpoints),
+        name: propcomp::get_league_name(endpoints),
+        scoring: propcomp::get_league_scoring(endpoints),
         matches,
-    };
-    Some(table)
+    }
 }
 
 fn compute_all_league_matches(
@@ -524,7 +521,7 @@ mod tests {
     #[tokio::test]
     async fn panic_while_computing_keeps_the_previous_table_and_the_next_attempt_works() {
         let good_endpoints = load_endpoints("2026-10-31-gw8-finished-gw").await;
-        let table = compute_new_league_table(good_endpoints.clone()).unwrap();
+        let table = compute_new_league_table(&good_endpoints);
         let table_lock = Arc::new(RwLock::new(table));
 
         // Players missing from bootstrap-static make computing panic
