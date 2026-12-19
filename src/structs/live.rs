@@ -14,6 +14,16 @@ pub struct Element {
     pub stats: Stats,
 }
 
+impl Element {
+    // The player's point sources in one fixture
+    pub fn points_in(&self, fixture_id: u32) -> &[Point] {
+        self.explain
+            .iter()
+            .find(|fixture| fixture.1 == fixture_id)
+            .map_or(&[], |fixture| &fixture.0)
+    }
+}
+
 // A player's point sources in one fixture, and the fixture id. FPL sends it as a two-item
 // array, [[point sources...], fixture id], which serde reads straight into this tuple struct.
 #[derive(Serialize, Deserialize, Debug, Clone)]

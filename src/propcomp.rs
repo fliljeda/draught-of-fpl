@@ -10,9 +10,7 @@ use crate::storage::{
     FplEndpoints,
 };
 use crate::structs::{
-    live::{
-        Element as LiveElement, Explain, Fixture as LiveFixture, FixtureStat, Point as LivePoint,
-    },
+    live::{Element as LiveElement, Fixture as LiveFixture, FixtureStat},
     staticinfo::Element as StaticElement,
     teamgw::{Pick as TeamGwPick, TeamGw},
 };
@@ -111,7 +109,7 @@ pub fn get_player_projected_points(
 
     let mut points = 0;
     for fixture in fixture_ids {
-        let point_sources = calculate_point_sources(&player.explain, fixture.id);
+        let point_sources = player.points_in(fixture.id);
         let mut bonus_accounted_for = false;
         for p in point_sources {
             points += p.points;
@@ -164,13 +162,13 @@ pub fn get_player_point_sources(
     let fixture_ids = get_player_current_fixtures(endpoints, player);
 
     for fixture in fixture_ids {
-        let live_points = calculate_point_sources(&player.explain, fixture.id);
+        let live_points = player.points_in(fixture.id);
         for live_point in live_points {
             let src = TablePointSource {
-                name: live_point.name,
+                name: live_point.name.clone(),
                 amount: live_point.value,
                 points_total: live_point.points,
-                stat: live_point.stat,
+                stat: live_point.stat.clone(),
                 fixture: fixture.id,
             };
             point_sources.push(src);
@@ -178,16 +176,6 @@ pub fn get_player_point_sources(
     }
 
     point_sources
-}
-
-// The player's point sources in one fixture. The fixture ids come from the same explain list,
-// so a fixture without point sources does not happen in practice.
-fn calculate_point_sources(explain: &[Explain], fixture_id: u32) -> Vec<LivePoint> {
-    explain
-        .iter()
-        .find(|fixture| fixture.1 == fixture_id)
-        .map(|fixture| fixture.0.clone())
-        .unwrap_or_default()
 }
 
 // Projects bonus points from BPS. FPL now sends bonus in its live data during matches, so
