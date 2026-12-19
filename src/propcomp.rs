@@ -202,39 +202,36 @@ fn calculate_point_sources(explain: &[Explain], fixture_id: u32) -> Vec<LivePoin
 // this rarely changes a result, but it is kept on purpose as a fallback in case FPL stops.
 fn calculate_bonus_points(fixture: &LiveFixture, player_id: u32) -> i32 {
     let fixture_minutes = fixture.minutes;
-    for stat in fixture.stats.iter() {
-        if stat.s.eq("bps") {
-            let mut bps: Vec<FixtureStat> = Vec::new();
-            bps.extend(stat.a.to_vec());
-            bps.extend(stat.h.to_vec());
+    let Some(stat) = fixture.stat("bps") else {
+        return 0;
+    };
 
-            if bps.len() < 3 {
-                return 0;
-            }
+    let mut bps: Vec<FixtureStat> = Vec::new();
+    bps.extend(stat.a.to_vec());
+    bps.extend(stat.h.to_vec());
 
-            bps.sort_by_key(|x| std::cmp::Reverse(x.value));
-
-            let player_bps = match bps.iter().find(|x| x.element == player_id) {
-                Some(stat) => stat.value,
-                None => 0,
-            };
-
-            if player_bps < 10 && fixture_minutes < 15 {
-                return 0;
-            }
-
-            let bonus = match player_bps {
-                0 => 0,
-                x if x == bps[0].value => 3,
-                x if x == bps[1].value => 2,
-                x if x == bps[2].value => 1,
-                _ => 0,
-            };
-
-            return bonus;
-        }
+    if bps.len() < 3 {
+        return 0;
     }
-    0
+
+    bps.sort_by_key(|x| std::cmp::Reverse(x.value));
+
+    let player_bps = match bps.iter().find(|x| x.element == player_id) {
+        Some(stat) => stat.value,
+        None => 0,
+    };
+
+    if player_bps < 10 && fixture_minutes < 15 {
+        return 0;
+    }
+
+    match player_bps {
+        0 => 0,
+        x if x == bps[0].value => 3,
+        x if x == bps[1].value => 2,
+        x if x == bps[2].value => 1,
+        _ => 0,
+    }
 }
 
 pub fn get_player_current_fixtures<'a>(
