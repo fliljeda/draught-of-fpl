@@ -211,7 +211,8 @@ fn calculate_point_sources(explain: &[Explain], fixture_id: u32) -> Vec<LivePoin
         .unwrap_or_default()
 }
 
-// Calculate bonus points
+// Projects bonus points from BPS. FPL now sends bonus in its live data during matches, so
+// this rarely changes a result, but it is kept on purpose as a fallback in case FPL stops.
 fn calculate_bonus_points(fixture: &LiveFixture, player_id: u32) -> i32 {
     let fixture_minutes = fixture.minutes;
     for stat in fixture.stats.iter() {
