@@ -165,4 +165,9 @@ impl FplEndpoints {
             .iter()
             .find(|fixture| fixture.id == fixture_id)
     }
+
+    // The current gameweek, None before the season starts
+    pub fn current_gw(&self) -> Option<u32> {
+        self.game.current_event
+    }
 }
