@@ -157,7 +157,7 @@ fn compute_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
         .map(|p| p.points)
         .sum();
 
-    let gw_projected_points = calculate_projected_points(&players);
+    let gw_projected_points = compute_projected_points(&players);
     let projected_points_explanation = calculate_projected_point_explanation(&players);
 
     let total_points_before_gw = get_total_points_before_gw(endpoints, entry_id);
@@ -283,7 +283,7 @@ fn extract_players(endpoints: &FplEndpoints, entry_id: u32) -> Vec<TablePlayer> 
 }
 
 // Calculates the total number of points for the team
-fn calculate_projected_points(players: &[TablePlayer]) -> i32 {
+fn compute_projected_points(players: &[TablePlayer]) -> i32 {
     players
         .iter()
         .filter(|p| {
