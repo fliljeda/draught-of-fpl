@@ -132,11 +132,43 @@ teamCard = {
       return player.play_status.type == 'subbed_off' ? this.getSubbedWith(player) : player;
     },
     fixtureTag(player) {
-      // The opponents of the fixtures that are not over yet, eg. "ARS H"
-      return player.fixtures
-        .filter(fixture => !fixture.finished)
-        .map(fixture => fixture.opponent_short_name + ' ' + (fixture.is_home ? 'H' : 'A'))
-        .join(', ');
+      // The next fixture that is not over, or the last one, eg. "ARS (H) 2d", plus "+1" in a
+      // double gameweek
+      const fixtures = player.fixtures;
+      if (!fixtures.length) {
+        return '';
+      }
+      const fixture = fixtures.find(f => !f.finished) || fixtures[fixtures.length - 1];
+      let tag = fixture.opponent_short_name + ' (' + (fixture.is_home ? 'H' : 'A') + ')';
+      const time = this.fixtureTagTime(fixture);
+      if (time) {
+        tag += ' ' + time;
+      }
+      if (fixtures.length > 1) {
+        tag += ' +' + (fixtures.length - 1);
+      }
+      return tag;
+    },
+    fixtureTagTime(fixture) {
+      // "FT" when the fixture is over, the time until kickoff before it starts (2d, 13h, 36m),
+      // and nothing while it is in progress
+      if (fixture.finished) {
+        return 'FT';
+      }
+      if (fixture.started || !fixture.kickoff_time) {
+        return '';
+      }
+      const minutes = Math.floor((new Date(fixture.kickoff_time) - Date.now()) / 60000);
+      if (minutes < 0) {
+        return '';
+      }
+      if (minutes >= 24 * 60) {
+        return Math.floor(minutes / (24 * 60)) + 'd';
+      }
+      if (minutes >= 60) {
+        return Math.floor(minutes / 60) + 'h';
+      }
+      return minutes + 'm';
     },
     getPlayerPointsString(player) {
       // Returns points on the format:
@@ -421,28 +453,30 @@ app.component('player-source-icons', {
 app.component('player-fixtures', {
   props: { player: Object },
   methods: {
-    fixtureState(fixture) {
-      // The kickoff time before the fixture starts, then the score with the player's club first
+    fixtureLine(fixture) {
+      // Before kickoff: "Everton (H) · Mon 21:00" in the visitor's time zone.
+      // After: "Aston Villa 1–0 Fulham", home club first.
       if (!fixture.started) {
-        if (!fixture.kickoff_time) {
-          return '';
+        let line = fixture.opponent_name + ' (' + (fixture.is_home ? 'H' : 'A') + ')';
+        if (fixture.kickoff_time) {
+          const kickoff = new Date(fixture.kickoff_time).toLocaleString('en-GB', {
+            weekday: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23'
+          });
+          line += ' · ' + kickoff;
         }
-        const kickoff = new Date(fixture.kickoff_time);
-        return kickoff.toLocaleString([], {
-          weekday: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-          hourCycle: 'h23'
-        });
+        return line;
       }
-      const own = fixture.is_home ? fixture.home_score : fixture.away_score;
-      const other = fixture.is_home ? fixture.away_score : fixture.home_score;
-      return own + '–' + other;
+      const home = fixture.is_home ? this.player.team.name : fixture.opponent_name;
+      const away = fixture.is_home ? fixture.opponent_name : this.player.team.name;
+      return home + ' ' + fixture.home_score + '–' + fixture.away_score + ' ' + away;
     }
   },
   template: `<div v-if="player.fixtures.length" class="player-fixtures">
     <div v-for="fixture in player.fixtures" :key="fixture.opponent_short_name + fixture.kickoff_time">
-      {{ fixture.opponent_name }} ({{ fixture.is_home ? 'H' : 'A' }})<span v-if="fixtureState(fixture)"> · {{ fixtureState(fixture) }}</span>
+      {{ fixtureLine(fixture) }}
     </div>
   </div>`
 });
