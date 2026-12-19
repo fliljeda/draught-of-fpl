@@ -19,41 +19,32 @@ use crate::structs::{
 };
 
 // Gets the display name for a FPL player
-pub fn get_player_display_name(endpoints: &FplEndpoints, player_id: u32) -> String {
-    String::from(&get_player_from_static(endpoints, player_id).web_name)
+pub fn get_player_display_name(player: &StaticElement) -> String {
+    String::from(&player.web_name)
 }
 
-pub fn get_player_full_name(endpoints: &FplEndpoints, player_id: u32) -> String {
-    let p = get_player_from_static(endpoints, player_id);
-    format!("{} {}", p.first_name, p.second_name)
+pub fn get_player_full_name(player: &StaticElement) -> String {
+    format!("{} {}", player.first_name, player.second_name)
 }
 
-pub fn get_player_team_id(endpoints: &FplEndpoints, player_id: u32) -> u32 {
-    get_player_from_static(endpoints, player_id).team
+pub fn get_player_position(player: &StaticElement) -> u32 {
+    player.element_type
 }
 
-pub fn get_player_position(endpoints: &FplEndpoints, player_id: u32) -> u32 {
-    get_player_from_static(endpoints, player_id).element_type
+pub fn get_player_points(player: &LiveElement) -> i32 {
+    player.stats.total_points
 }
 
-pub fn get_player_points(endpoints: &FplEndpoints, player_id: u32) -> i32 {
-    get_player_from_live(endpoints, player_id)
-        .stats
-        .total_points
+pub fn get_player_bps(player: &LiveElement) -> i32 {
+    player.stats.bps
 }
 
-pub fn get_player_bps(endpoints: &FplEndpoints, player_id: u32) -> i32 {
-    get_player_from_live(endpoints, player_id).stats.bps
+pub fn get_player_injury_status(player: &StaticElement) -> InjuryStatus {
+    InjuryStatus::from_fpl_str(&player.status)
 }
 
-pub fn get_player_injury_status(endpoints: &FplEndpoints, player_id: u32) -> InjuryStatus {
-    let injury_status_str = &get_player_from_static(endpoints, player_id).status;
-    InjuryStatus::from_fpl_str(injury_status_str)
-}
-
-pub fn get_player_news(endpoints: &FplEndpoints, player_id: u32) -> Option<String> {
-    let news_opt = &get_player_from_static(endpoints, player_id).news;
-    match news_opt {
+pub fn get_player_news(player: &StaticElement) -> Option<String> {
+    match &player.news {
         None => None,
         Some(x) if x.is_empty() => None,
         Some(x) => Some(x.clone()),
@@ -77,32 +68,36 @@ pub fn compute_player_is_on_field(pick: &TeamGwPick, team_gw: &TeamGw) -> bool {
     (selected_on_field && !substituted_out) || substituted_in
 }
 
-pub fn compute_player_has_played(endpoints: &FplEndpoints, player_id: u32) -> bool {
-    let player = get_player_from_live(endpoints, player_id);
+pub fn compute_player_has_played(player: &LiveElement) -> bool {
     player.stats.minutes > 0
 }
 
-pub fn compute_player_fixtures_has_finished(endpoints: &FplEndpoints, player_id: u32) -> bool {
-    let fixtures = get_player_current_fixtures(endpoints, player_id);
+pub fn compute_player_fixtures_has_finished(
+    endpoints: &FplEndpoints,
+    player: &LiveElement,
+) -> bool {
+    let fixtures = get_player_current_fixtures(endpoints, player);
     fixtures.iter().all(|fixture| fixture.finished_provisional)
 }
 
-pub fn compute_player_has_upcoming_fixtures(endpoints: &FplEndpoints, player_id: u32) -> bool {
-    let fixtures = get_player_current_fixtures(endpoints, player_id);
+pub fn compute_player_has_upcoming_fixtures(
+    endpoints: &FplEndpoints,
+    player: &LiveElement,
+) -> bool {
+    let fixtures = get_player_current_fixtures(endpoints, player);
     fixtures.iter().any(|f| !f.started)
 }
 
-pub fn compute_player_team(endpoints: &FplEndpoints, player_id: u32) -> TableTeam {
-    let team_id = get_player_team_id(endpoints, player_id);
+pub fn compute_player_team(endpoints: &FplEndpoints, player: &StaticElement) -> TableTeam {
     let team = endpoints
         .static_info
         .teams
         .iter()
-        .find(|team| team_id == team.id)
+        .find(|team| player.team == team.id)
         .unwrap_or_else(|| {
             panic!(
                 "Can't find team with ID: {} for player with id {}",
-                team_id, player_id
+                player.team, player.id
             )
         });
     TableTeam {
@@ -125,13 +120,16 @@ pub fn compute_player_team(endpoints: &FplEndpoints, player_id: u32) -> TableTea
 // many bonus points the BPS would give the player. Does not calculate bonus points if bonus has
 // already been applied to the player.
 // Returns 0 if there are no fixtures for the player
-pub fn get_player_projected_points(endpoints: &FplEndpoints, player_id: u32) -> i32 {
-    let player_live = get_player_from_live(endpoints, player_id);
-    let fixture_ids = get_player_current_fixtures(endpoints, player_id);
+pub fn get_player_projected_points(
+    endpoints: &FplEndpoints,
+    player: &LiveElement,
+    player_id: u32,
+) -> i32 {
+    let fixture_ids = get_player_current_fixtures(endpoints, player);
 
     let mut points = 0;
     for fixture in fixture_ids {
-        let point_sources = calculate_point_sources(&player_live.explain, fixture.id);
+        let point_sources = calculate_point_sources(&player.explain, fixture.id);
         let mut bonus_accounted_for = false;
         for p in point_sources {
             points += p.points;
@@ -147,13 +145,15 @@ pub fn get_player_projected_points(endpoints: &FplEndpoints, player_id: u32) -> 
     points
 }
 
-pub fn get_player_point_sources(endpoints: &FplEndpoints, player_id: u32) -> Vec<TablePointSource> {
+pub fn get_player_point_sources(
+    endpoints: &FplEndpoints,
+    player: &LiveElement,
+) -> Vec<TablePointSource> {
     let mut point_sources = Vec::new();
-    let player_live = get_player_from_live(endpoints, player_id);
-    let fixture_ids = get_player_current_fixtures(endpoints, player_id);
+    let fixture_ids = get_player_current_fixtures(endpoints, player);
 
     for fixture in fixture_ids {
-        let live_points = calculate_point_sources(&player_live.explain, fixture.id);
+        let live_points = calculate_point_sources(&player.explain, fixture.id);
         for live_point in live_points {
             let src = TablePointSource {
                 name: live_point.name,
@@ -217,8 +217,11 @@ fn calculate_bonus_points(fixture: &LiveFixture, player_id: u32) -> i32 {
     0
 }
 
-pub fn get_player_current_fixtures(endpoints: &FplEndpoints, player_id: u32) -> Vec<&LiveFixture> {
-    let ids = get_player_current_fixture_ids(endpoints, player_id);
+pub fn get_player_current_fixtures<'a>(
+    endpoints: &'a FplEndpoints,
+    player: &LiveElement,
+) -> Vec<&'a LiveFixture> {
+    let ids = get_player_current_fixture_ids(player);
     let mut fixtures = Vec::new();
     let live_fixtures = &endpoints.live.fixtures;
     for fixture in live_fixtures.iter() {
@@ -231,13 +234,8 @@ pub fn get_player_current_fixtures(endpoints: &FplEndpoints, player_id: u32) -> 
     fixtures
 }
 
-pub fn get_player_current_fixture_ids(endpoints: &FplEndpoints, player_id: u32) -> Vec<u32> {
-    let player_live = get_player_from_live(endpoints, player_id);
-    player_live
-        .explain
-        .iter()
-        .map(|fixture| fixture.1)
-        .collect()
+pub fn get_player_current_fixture_ids(player: &LiveElement) -> Vec<u32> {
+    player.explain.iter().map(|fixture| fixture.1).collect()
 }
 
 pub fn get_league_name(endpoints: &FplEndpoints) -> String {
@@ -331,7 +329,7 @@ pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> u32 
         .unwrap_or(0)
 }
 
-fn get_player_from_static(endpoints: &FplEndpoints, player_id: u32) -> &StaticElement {
+pub fn get_player_from_static(endpoints: &FplEndpoints, player_id: u32) -> &StaticElement {
     endpoints
         .static_info
         .elements
@@ -340,7 +338,7 @@ fn get_player_from_static(endpoints: &FplEndpoints, player_id: u32) -> &StaticEl
         .unwrap_or_else(|| panic!("Player Id {} does not exist in bootstrap-static", player_id))
 }
 
-fn get_player_from_live(endpoints: &FplEndpoints, player_id: u32) -> &LiveElement {
+pub fn get_player_from_live(endpoints: &FplEndpoints, player_id: u32) -> &LiveElement {
     endpoints
         .live
         .elements
@@ -372,6 +370,7 @@ mod tests {
         // Removing the first player leaves a gap, as if FPL had removed a player
         endpoints.static_info.elements.remove(0);
 
-        assert_eq!(get_player_full_name(&endpoints, 350), "Alisson Becker");
+        let player = get_player_from_static(&endpoints, 350);
+        assert_eq!(get_player_full_name(player), "Alisson Becker");
     }
 }
