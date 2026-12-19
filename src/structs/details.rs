@@ -29,7 +29,7 @@ pub struct LeagueInfo {
     pub closed: Option<bool>,
     pub make_code_public: Option<bool>,
     pub trades: Option<String>,
-    pub scoring: String, // "h" for h2h and "c" for classic scoring
+    pub scoring: crate::storage::table::Scoring,
     pub variety: Option<String>,
     pub start_event: Option<u32>,
     pub draft_pick_time_limit: Option<u32>,

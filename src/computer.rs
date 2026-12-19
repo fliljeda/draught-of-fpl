@@ -83,7 +83,7 @@ pub fn compute_new_league_table(endpoints: &FplEndpoints) -> LeagueTable {
 fn compute_all_league_matches(
     endpoints: &FplEndpoints,
 ) -> Option<HashMap<u32, Vec<TableH2HMatch>>> {
-    match Scoring::from_fpl_str(&endpoints.details.league.scoring) {
+    match endpoints.details.league.scoring {
         Scoring::Classic => None,
         Scoring::H2H => {
             let mut league_matches: HashMap<u32, Vec<TableH2HMatch>> = HashMap::new();

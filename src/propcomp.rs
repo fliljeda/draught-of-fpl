@@ -209,7 +209,7 @@ pub fn get_league_id(endpoints: &FplEndpoints) -> u32 {
 }
 
 pub fn get_league_scoring(endpoints: &FplEndpoints) -> Scoring {
-    Scoring::from_fpl_str(&endpoints.details.league.scoring)
+    endpoints.details.league.scoring
 }
 
 pub fn get_team_name(endpoints: &FplEndpoints, team_id: u32) -> String {
