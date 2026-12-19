@@ -139,7 +139,7 @@ fn compute_league_entries(endpoints: &FplEndpoints) -> Vec<TableEntry> {
     entries
 }
 
-fn get_total_points_before_gw(endpoints: &FplEndpoints, entry_id: u32) -> i32 {
+fn compute_total_points_before_gw(endpoints: &FplEndpoints, entry_id: u32) -> i32 {
     let team_info = endpoints.team_info(entry_id).unwrap();
     team_info.overall_points - team_info.event_points
 }
@@ -160,7 +160,7 @@ fn compute_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
     let gw_projected_points = compute_projected_points(&players);
     let projected_points_explanation = compute_projected_point_explanation(&players);
 
-    let total_points_before_gw = get_total_points_before_gw(endpoints, entry_id);
+    let total_points_before_gw = compute_total_points_before_gw(endpoints, entry_id);
     let total_points = total_points_before_gw + gw_points;
     let total_projected_points = total_points_before_gw + gw_projected_points;
 
