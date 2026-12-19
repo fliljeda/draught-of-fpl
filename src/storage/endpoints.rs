@@ -130,4 +130,12 @@ impl FplEndpoints {
     pub fn team_gw(&self, entry_id: u32) -> Option<&structs::TeamGw> {
         self.teams_gws.get(&entry_id)
     }
+
+    // A league team by its entry_id, the id used in /entry/... URLs
+    pub fn league_entry(&self, entry_id: u32) -> Option<&structs::details::LeagueEntry> {
+        self.details
+            .league_entries
+            .iter()
+            .find(|entry| entry.entry_id == entry_id)
+    }
 }
