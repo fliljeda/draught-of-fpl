@@ -138,7 +138,7 @@ async fn get_player(
     match state.endpoints.read() {
         Ok(ep) => match ep.static_player(id) {
             Some(player) => {
-                let full_name = propcomp::get_player_full_name(player);
+                let full_name = player.full_name();
                 Ok(format!("Player: {} with id {}\n", full_name, id))
             }
             None => Err((StatusCode::NOT_FOUND, format!("No player with id {}\n", id))),

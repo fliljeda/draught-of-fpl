@@ -20,10 +20,6 @@ pub fn get_player_display_name(player: &StaticElement) -> String {
     String::from(&player.web_name)
 }
 
-pub fn get_player_full_name(player: &StaticElement) -> String {
-    format!("{} {}", player.first_name, player.second_name)
-}
-
 pub fn get_player_position(player: &StaticElement) -> u32 {
     player.element_type
 }
@@ -305,7 +301,6 @@ pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> u32 
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use crate::client::Client;
     use crate::{fetcher, initializer};
 
@@ -325,6 +320,6 @@ mod tests {
         endpoints.static_info.elements.remove(0);
 
         let player = endpoints.static_player(350).unwrap();
-        assert_eq!(get_player_full_name(player), "Alisson Becker");
+        assert_eq!(player.full_name(), "Alisson Becker");
     }
 }
