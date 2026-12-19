@@ -164,7 +164,7 @@ fn build_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
     let total_points = total_points_before_gw + gw_points;
     let total_projected_points = total_points_before_gw + gw_projected_points;
 
-    let h2h_info = compute_h2h_info(endpoints, entry_id);
+    let h2h_info = build_h2h_info(endpoints, entry_id);
 
     TableEntry {
         team_code,
@@ -180,7 +180,7 @@ fn build_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
     }
 }
 
-fn compute_h2h_info(endpoints: &FplEndpoints, entry_id: u32) -> Option<H2HInfo> {
+fn build_h2h_info(endpoints: &FplEndpoints, entry_id: u32) -> Option<H2HInfo> {
     let league_entry_id = propcomp::get_league_entry_id(endpoints, entry_id)?;
 
     let team_standings = endpoints.standings(league_entry_id)?;
