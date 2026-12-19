@@ -82,6 +82,11 @@ impl Fixture {
             self.team_h
         }
     }
+
+    // One of the fixture's stats by name, such as "bps"
+    pub fn stat(&self, name: &str) -> Option<&FixtureStats> {
+        self.stats.iter().find(|stat| stat.s == name)
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
