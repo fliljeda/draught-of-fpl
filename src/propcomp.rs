@@ -218,14 +218,11 @@ pub fn get_player_current_fixtures<'a>(
     endpoints: &'a FplEndpoints,
     player: &LiveElement,
 ) -> Vec<&'a LiveFixture> {
-    get_player_current_fixture_ids(player)
+    player
+        .fixture_ids()
         .into_iter()
         .filter_map(|fixture_id| endpoints.live_fixture(fixture_id))
         .collect()
-}
-
-pub fn get_player_current_fixture_ids(player: &LiveElement) -> Vec<u32> {
-    player.explain.iter().map(|fixture| fixture.1).collect()
 }
 
 pub fn get_league_name(endpoints: &FplEndpoints) -> String {
