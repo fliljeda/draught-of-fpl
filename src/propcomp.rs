@@ -342,10 +342,7 @@ pub fn get_team_id_from_entry_id(endpoints: &FplEndpoints, entry_id: u32) -> u32
 // Returns 0 if ID does not exist.
 pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> u32 {
     endpoints
-        .details
-        .league_entries
-        .iter()
-        .find(|entry| entry.id == team_id)
+        .league_entry_by_id(team_id)
         .map(|entry| entry.entry_id)
         .unwrap_or(0)
 }
