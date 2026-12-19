@@ -121,7 +121,8 @@ async fn get_player(
 ) -> Result<String, (StatusCode, String)> {
     match state.endpoints.read() {
         Ok(ep) => {
-            let full_name = propcomp::get_player_full_name(&ep, id);
+            let full_name =
+                propcomp::get_player_full_name(propcomp::get_player_from_static(&ep, id));
             Ok(format!("Player: {} with id {}\n", full_name, id))
         }
         Err(_) => Err((

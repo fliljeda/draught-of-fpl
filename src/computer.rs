@@ -220,24 +220,29 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
     for pick in team_entry.picks.iter() {
         let player_id = pick.element;
 
+        // Look the player up once, then read every value from these
+        let static_player = propcomp::get_player_from_static(endpoints, player_id);
+        let live_player = propcomp::get_player_from_live(endpoints, player_id);
+
         let id = player_id;
-        let full_name = propcomp::get_player_full_name(endpoints, player_id);
-        let display_name = propcomp::get_player_display_name(endpoints, player_id);
-        let team = propcomp::compute_player_team(endpoints, player_id);
-        let team_pos = Position::from_number(propcomp::get_player_position(endpoints, player_id));
-        let points = propcomp::get_player_points(endpoints, player_id);
-        let bps = propcomp::get_player_bps(endpoints, player_id);
-        let projected_points = propcomp::get_player_projected_points(endpoints, player_id);
-        let point_sources = propcomp::get_player_point_sources(endpoints, player_id);
+        let full_name = propcomp::get_player_full_name(static_player);
+        let display_name = propcomp::get_player_display_name(static_player);
+        let team = propcomp::compute_player_team(endpoints, static_player);
+        let team_pos = Position::from_number(propcomp::get_player_position(static_player));
+        let points = propcomp::get_player_points(live_player);
+        let bps = propcomp::get_player_bps(live_player);
+        let projected_points =
+            propcomp::get_player_projected_points(endpoints, live_player, player_id);
+        let point_sources = propcomp::get_player_point_sources(endpoints, live_player);
         let on_field = propcomp::compute_player_is_on_field(pick, team_entry);
         let pick_number = pick.position;
-        let has_played = propcomp::compute_player_has_played(endpoints, player_id);
+        let has_played = propcomp::compute_player_has_played(live_player);
         let fixtures_finished =
-            propcomp::compute_player_fixtures_has_finished(endpoints, player_id);
+            propcomp::compute_player_fixtures_has_finished(endpoints, live_player);
         let has_upcoming_fixtures =
-            propcomp::compute_player_has_upcoming_fixtures(endpoints, player_id);
-        let news = propcomp::get_player_news(endpoints, player_id);
-        let status = propcomp::get_player_injury_status(endpoints, player_id);
+            propcomp::compute_player_has_upcoming_fixtures(endpoints, live_player);
+        let news = propcomp::get_player_news(static_player);
+        let status = propcomp::get_player_injury_status(static_player);
 
         let player = TablePlayer {
             id,
