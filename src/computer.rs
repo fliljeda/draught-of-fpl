@@ -237,7 +237,7 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
         let full_name = static_player.full_name();
         let display_name = static_player.web_name.clone();
         let team_pos = Position::from_number(static_player.element_type);
-        let points = propcomp::get_player_points(live_player);
+        let points = live_player.stats.total_points;
         let bps = propcomp::get_player_bps(live_player);
         let projected_points =
             propcomp::get_player_projected_points(endpoints, live_player, player_id);

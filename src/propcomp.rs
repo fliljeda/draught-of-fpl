@@ -15,10 +15,6 @@ use crate::structs::{
     teamgw::{Pick as TeamGwPick, TeamGw},
 };
 
-pub fn get_player_points(player: &LiveElement) -> i32 {
-    player.stats.total_points
-}
-
 pub fn get_player_bps(player: &LiveElement) -> i32 {
     player.stats.bps
 }
