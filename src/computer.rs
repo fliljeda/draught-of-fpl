@@ -225,7 +225,7 @@ fn extract_players(endpoints: &FplEndpoints, entry_id: u32) -> Vec<TablePlayer> 
             );
             continue;
         };
-        let Some(team) = propcomp::compute_player_team(endpoints, static_player) else {
+        let Some(team) = propcomp::build_player_team(endpoints, static_player) else {
             tracing::warn!(
                 "The club of player {} is not in bootstrap-static, leaving them out",
                 player_id

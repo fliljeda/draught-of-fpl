@@ -47,7 +47,7 @@ pub fn compute_player_has_upcoming_fixtures(
 }
 
 // None if the player's club is missing from bootstrap-static
-pub fn compute_player_team(endpoints: &FplEndpoints, player: &StaticElement) -> Option<TableTeam> {
+pub fn build_player_team(endpoints: &FplEndpoints, player: &StaticElement) -> Option<TableTeam> {
     let club = endpoints.club(player.team)?;
     Some(TableTeam {
         id: club.id,
