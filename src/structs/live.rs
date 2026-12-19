@@ -22,6 +22,11 @@ impl Element {
             .find(|fixture| fixture.1 == fixture_id)
             .map_or(&[], |fixture| &fixture.0)
     }
+
+    // The ids of the player's fixtures this gameweek
+    pub fn fixture_ids(&self) -> Vec<u32> {
+        self.explain.iter().map(|fixture| fixture.1).collect()
+    }
 }
 
 // A player's point sources in one fixture, and the fixture id. FPL sends it as a two-item
