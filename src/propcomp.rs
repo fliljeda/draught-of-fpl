@@ -6,7 +6,7 @@
 // understood what the difference is, but they both are used for different
 // parts of the FPL api.
 use crate::storage::{
-    table::{InjuryStatus, Scoring, TablePointSource, TableTeam},
+    table::{InjuryStatus, Scoring, TableFixture, TablePointSource, TableTeam},
     FplEndpoints,
 };
 use crate::structs::{
@@ -138,6 +138,42 @@ pub fn get_player_projected_points(
     }
 
     points
+}
+
+// The fixtures of the player's club this gameweek, with the opponent seen from the player's side
+pub fn get_player_fixtures(
+    endpoints: &FplEndpoints,
+    static_player: &StaticElement,
+    live_player: &LiveElement,
+) -> Vec<TableFixture> {
+    let mut fixtures: Vec<TableFixture> = get_player_current_fixtures(endpoints, live_player)
+        .into_iter()
+        .filter_map(|fixture| {
+            let is_home = fixture.team_h == Some(static_player.team);
+            let opponent_id = if is_home {
+                fixture.team_a?
+            } else {
+                fixture.team_h?
+            };
+            let opponent = endpoints
+                .static_info
+                .teams
+                .iter()
+                .find(|team| team.id == opponent_id)?;
+            Some(TableFixture {
+                opponent_short_name: String::from(&opponent.short_name),
+                opponent_name: String::from(&opponent.name),
+                is_home,
+                kickoff_time: fixture.kickoff_time.clone(),
+                started: fixture.started,
+                finished: fixture.finished_provisional,
+                home_score: fixture.team_h_score,
+                away_score: fixture.team_a_score,
+            })
+        })
+        .collect();
+    fixtures.sort_by(|a, b| a.kickoff_time.cmp(&b.kickoff_time));
+    fixtures
 }
 
 pub fn get_player_point_sources(

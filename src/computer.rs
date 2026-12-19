@@ -253,6 +253,7 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
         let projected_points =
             propcomp::get_player_projected_points(endpoints, live_player, player_id);
         let point_sources = propcomp::get_player_point_sources(endpoints, live_player);
+        let fixtures = propcomp::get_player_fixtures(endpoints, static_player, live_player);
         let on_field = propcomp::compute_player_is_on_field(pick, team_entry);
         let pick_number = pick.position;
         let has_played = propcomp::compute_player_has_played(live_player);
@@ -273,6 +274,7 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
             bps,
             projected_points,
             point_sources,
+            fixtures,
             on_field,
             pick_number,
             has_played,
