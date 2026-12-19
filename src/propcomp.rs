@@ -123,7 +123,7 @@ pub fn build_player_fixtures(
     fixtures
 }
 
-pub fn get_player_point_sources(
+pub fn build_player_point_sources(
     endpoints: &FplEndpoints,
     player: &LiveElement,
 ) -> Vec<TablePointSource> {
