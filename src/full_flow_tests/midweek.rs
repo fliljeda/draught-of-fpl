@@ -1123,6 +1123,32 @@ fn player_has_upcoming_fixtures() {
     expect_player("Milenković", "has_upcoming_fixtures", false);
 }
 
+// Van Hecke's fixture is over, N.Jackson's is in progress and Virgil's is still to come
+#[test]
+fn fixtures_of_players() {
+    expect_player(
+        "Van Hecke",
+        "fixtures",
+        json!([
+            { "opponent_short_name": "CRY", "opponent_name": "Crystal Palace", "is_home": true, "kickoff_time": "2026-10-31T17:30:00Z", "started": true, "finished": true, "home_score": 2, "away_score": 0 },
+        ]),
+    );
+    expect_player(
+        "N.Jackson",
+        "fixtures",
+        json!([
+            { "opponent_short_name": "FUL", "opponent_name": "Fulham", "is_home": true, "kickoff_time": "2026-10-31T20:00:00Z", "started": true, "finished": false, "home_score": 1, "away_score": 0 },
+        ]),
+    );
+    expect_player(
+        "Virgil",
+        "fixtures",
+        json!([
+            { "opponent_short_name": "ARS", "opponent_name": "Arsenal", "is_home": true, "kickoff_time": "2026-11-01T16:30:00Z", "started": false, "finished": false, "home_score": null, "away_score": null },
+        ]),
+    );
+}
+
 #[track_caller]
 fn expect_team(team_name: &str, property: &str, expected: impl Into<Value>) {
     expect_team_in(&MIDWEEK, team_name, property, expected);

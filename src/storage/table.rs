@@ -95,6 +95,9 @@ pub struct TablePlayer {
     // An array containing the sources of the points of the player (not including projected points)
     pub point_sources: Vec<TablePointSource>,
 
+    // The player's club's fixtures this gameweek, in kickoff order. Empty in a blank gameweek.
+    pub fixtures: Vec<TableFixture>,
+
     // Whether or not the player is on the field either selected by the team owner or if
     // substituted in
     pub on_field: bool,
@@ -169,6 +172,31 @@ impl Position {
             _ => Self::Gk,
         }
     }
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct TableFixture {
+    // The short name of the opposing club (eg. ARS)
+    pub opponent_short_name: String,
+
+    // The full name of the opposing club
+    pub opponent_name: String,
+
+    // Whether the player's club plays at home
+    pub is_home: bool,
+
+    // The kickoff time in UTC (eg. 2026-10-31T15:00:00Z), if FPL has set it
+    pub kickoff_time: Option<String>,
+
+    // Whether the fixture has started
+    pub started: bool,
+
+    // Whether the fixture is over, as FPL's finished_provisional
+    pub finished: bool,
+
+    // The home and away clubs' goals, once the fixture has started
+    pub home_score: Option<i32>,
+    pub away_score: Option<i32>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
