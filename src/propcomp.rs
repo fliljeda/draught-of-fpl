@@ -245,17 +245,10 @@ pub fn get_player_current_fixtures<'a>(
     endpoints: &'a FplEndpoints,
     player: &LiveElement,
 ) -> Vec<&'a LiveFixture> {
-    let ids = get_player_current_fixture_ids(player);
-    let mut fixtures = Vec::new();
-    let live_fixtures = &endpoints.live.fixtures;
-    for fixture in live_fixtures.iter() {
-        for id in ids.iter() {
-            if *id == fixture.id {
-                fixtures.push(fixture);
-            }
-        }
-    }
-    fixtures
+    get_player_current_fixture_ids(player)
+        .into_iter()
+        .filter_map(|fixture_id| endpoints.live_fixture(fixture_id))
+        .collect()
 }
 
 pub fn get_player_current_fixture_ids(player: &LiveElement) -> Vec<u32> {
