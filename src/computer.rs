@@ -144,7 +144,7 @@ fn compute_total_points_before_gw(endpoints: &FplEndpoints, entry_id: u32) -> i3
 
 fn build_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
     let team_code = entry_id;
-    let players = extract_players(endpoints, entry_id);
+    let players = build_players(endpoints, entry_id);
 
     let owner_name = propcomp::get_team_owner_name(endpoints, entry_id);
     let team_name = propcomp::get_team_name(endpoints, entry_id);
@@ -201,7 +201,7 @@ fn build_h2h_info(endpoints: &FplEndpoints, entry_id: u32) -> Option<H2HInfo> {
     })
 }
 
-fn extract_players(endpoints: &FplEndpoints, entry_id: u32) -> Vec<TablePlayer> {
+fn build_players(endpoints: &FplEndpoints, entry_id: u32) -> Vec<TablePlayer> {
     let mut players = Vec::new();
     let team_entry = endpoints
         .team_gw(entry_id)
