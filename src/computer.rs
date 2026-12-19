@@ -220,14 +220,33 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
     for pick in team_entry.picks.iter() {
         let player_id = pick.element;
 
-        // Look the player up once, then read every value from these
-        let static_player = propcomp::get_player_from_static(endpoints, player_id);
-        let live_player = propcomp::get_player_from_live(endpoints, player_id);
+        // Look the player up once, then read every value from these. A player missing from the
+        // data is left out of the table, so one stale response doesn't stop the whole table.
+        let Some(static_player) = propcomp::find_static_player(endpoints, player_id) else {
+            tracing::warn!(
+                "Player {} is not in bootstrap-static, leaving them out",
+                player_id
+            );
+            continue;
+        };
+        let Some(live_player) = propcomp::find_live_player(endpoints, player_id) else {
+            tracing::warn!(
+                "Player {} is not in the live data, leaving them out",
+                player_id
+            );
+            continue;
+        };
+        let Some(team) = propcomp::compute_player_team(endpoints, static_player) else {
+            tracing::warn!(
+                "The club of player {} is not in bootstrap-static, leaving them out",
+                player_id
+            );
+            continue;
+        };
 
         let id = player_id;
         let full_name = propcomp::get_player_full_name(static_player);
         let display_name = propcomp::get_player_display_name(static_player);
-        let team = propcomp::compute_player_team(endpoints, static_player);
         let team_pos = Position::from_number(propcomp::get_player_position(static_player));
         let points = propcomp::get_player_points(live_player);
         let bps = propcomp::get_player_bps(live_player);
@@ -521,6 +540,42 @@ mod tests {
         let client = Client::new_local(Some(api)).unwrap();
         let context = initializer::initialize_app_context(&client, 26952).await;
         fetcher::fetch_and_initialize_endpoints(&client, context).await
+    }
+
+    fn team<'a>(table: &'a LeagueTable, team_name: &str) -> &'a TableEntry {
+        table
+            .entries
+            .iter()
+            .find(|entry| entry.team_name == team_name)
+            .unwrap()
+    }
+
+    #[tokio::test]
+    async fn player_missing_from_static_data_is_left_out_of_their_team() {
+        let mut endpoints = load_endpoints("2026-10-31-gw8-finished-gw").await;
+        // A.Becker (350) is Team 02's goalkeeper
+        endpoints
+            .static_info
+            .elements
+            .retain(|player| player.id != 350);
+
+        let table = compute_new_league_table(&endpoints);
+
+        assert_eq!(team(&table, "Team 02").players.len(), 14);
+        assert!(!team(&table, "Team 02").players.iter().any(|p| p.id == 350));
+        assert_eq!(team(&table, "Team 01").players.len(), 15);
+    }
+
+    #[tokio::test]
+    async fn player_missing_from_live_data_is_left_out_of_their_team() {
+        let mut endpoints = load_endpoints("2026-10-31-gw8-finished-gw").await;
+        endpoints.live.elements.remove("350");
+
+        let table = compute_new_league_table(&endpoints);
+
+        assert_eq!(team(&table, "Team 02").players.len(), 14);
+        assert!(!team(&table, "Team 02").players.iter().any(|p| p.id == 350));
+        assert_eq!(team(&table, "Team 01").players.len(), 15);
     }
 
     #[tokio::test]

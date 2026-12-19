@@ -72,6 +72,14 @@ fn find_player<'a>(table: &'a Value, display_name: &str) -> &'a Value {
 // Starts the app on a snapshot as main does, without the background tasks, and
 // returns the response of GET /table
 fn get_table(snapshot: &str) -> Value {
+    let (status, body) = get(snapshot, "/table");
+    assert_eq!(status, StatusCode::OK);
+    serde_json::from_str(&body).unwrap()
+}
+
+// Starts the app on a snapshot as main does, without the background tasks, and
+// returns the status and body of a GET request to path
+fn get(snapshot: &str, path: &str) -> (StatusCode, String) {
     let runtime = tokio::runtime::Runtime::new().unwrap();
     runtime.block_on(async {
         let root = env!("CARGO_MANIFEST_DIR");
@@ -88,13 +96,13 @@ fn get_table(snapshot: &str) -> Value {
         };
         let app = build_router(state, format!("{root}/www/vue"));
 
-        let request = Request::get("/table").body(Body::empty()).unwrap();
+        let request = Request::get(path).body(Body::empty()).unwrap();
         let response = app.oneshot(request).await.unwrap();
-        assert_eq!(response.status(), StatusCode::OK);
+        let status = response.status();
 
         let body = axum::body::to_bytes(response.into_body(), usize::MAX)
             .await
             .unwrap();
-        serde_json::from_slice(&body).unwrap()
+        (status, String::from_utf8(body.to_vec()).unwrap())
     })
 }

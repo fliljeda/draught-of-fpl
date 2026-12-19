@@ -742,6 +742,21 @@ fn point_sources_of_player_with_red_card() {
     );
 }
 
+#[test]
+fn known_player_id_returns_the_player() {
+    let (status, body) = get("2026-10-31-gw8-finished-gw", "/fpl/player/350");
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, "Player: Alisson Becker with id 350\n");
+}
+
+#[test]
+fn unknown_player_id_is_not_found() {
+    let (status, _) = get("2026-10-31-gw8-finished-gw", "/fpl/player/99999");
+
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
 #[track_caller]
 fn expect_team(team_name: &str, property: &str, expected: impl Into<Value>) {
     expect_team_in(&FINISHED_GW, team_name, property, expected);
