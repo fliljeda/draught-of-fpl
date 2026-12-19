@@ -93,14 +93,14 @@ fn build_league_matches(endpoints: &FplEndpoints) -> Option<HashMap<u32, Vec<Tab
                 .try_into()
                 .unwrap_or(38);
             for gw in 1..(n_gameweeks + 1) {
-                let gw_matches = compute_gw_league_matches(gw, endpoints);
+                let gw_matches = build_gw_league_matches(gw, endpoints);
                 league_matches.insert(gw, gw_matches);
             }
             Some(league_matches)
         }
     }
 }
-fn compute_gw_league_matches(gw: u32, endpoints: &FplEndpoints) -> Vec<TableH2HMatch> {
+fn build_gw_league_matches(gw: u32, endpoints: &FplEndpoints) -> Vec<TableH2HMatch> {
     match &endpoints.details.matches {
         Option::None => Vec::new(),
         Option::Some(league_matches) => league_matches
