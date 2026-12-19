@@ -80,7 +80,7 @@ async fn main() {
     };
     let app_context = Arc::new(app_context);
 
-    let table = computer::compute_new_league_table(&endpoints);
+    let table = computer::build_league_table(&endpoints);
 
     let endpoints = Arc::new(RwLock::new(Arc::new(endpoints)));
     let endpoints_fetch_clone = Arc::clone(&endpoints);

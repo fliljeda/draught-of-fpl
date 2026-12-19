@@ -44,7 +44,7 @@ async fn update_league_table(
     tracing::debug!("Computing new league table");
     // Computing in its own task means a panic only fails this attempt. The previous table
     // stays in place and the next attempt may succeed once the data has been refetched.
-    let new_table = match tokio::spawn(async move { compute_new_league_table(&endpoints) }).await {
+    let new_table = match tokio::spawn(async move { build_league_table(&endpoints) }).await {
         Ok(new_table) => new_table,
         Err(e) => {
             tracing::error!(
@@ -66,7 +66,7 @@ async fn update_league_table(
     };
 }
 
-pub fn compute_new_league_table(endpoints: &FplEndpoints) -> LeagueTable {
+pub fn build_league_table(endpoints: &FplEndpoints) -> LeagueTable {
     let mut entries = compute_league_entries(endpoints);
     entries.sort_by_key(|x| std::cmp::Reverse(x.total_points));
 
@@ -554,7 +554,7 @@ mod tests {
             .elements
             .retain(|player| player.id != 350);
 
-        let table = compute_new_league_table(&endpoints);
+        let table = build_league_table(&endpoints);
 
         assert_eq!(team(&table, "Team 02").players.len(), 14);
         assert!(!team(&table, "Team 02").players.iter().any(|p| p.id == 350));
@@ -566,7 +566,7 @@ mod tests {
         let mut endpoints = load_endpoints("2026-10-31-gw8-finished-gw").await;
         endpoints.live.elements.remove(&350);
 
-        let table = compute_new_league_table(&endpoints);
+        let table = build_league_table(&endpoints);
 
         assert_eq!(team(&table, "Team 02").players.len(), 14);
         assert!(!team(&table, "Team 02").players.iter().any(|p| p.id == 350));
@@ -576,7 +576,7 @@ mod tests {
     #[tokio::test]
     async fn panic_while_computing_keeps_the_previous_table_and_the_next_attempt_works() {
         let good_endpoints = load_endpoints("2026-10-31-gw8-finished-gw").await;
-        let table = compute_new_league_table(&good_endpoints);
+        let table = build_league_table(&good_endpoints);
         let table_lock = Arc::new(RwLock::new(table));
 
         // Players missing from bootstrap-static make computing panic

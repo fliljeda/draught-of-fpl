@@ -92,7 +92,7 @@ fn get(snapshot: &str, path: &str) -> (StatusCode, String) {
         let endpoints = fetcher::fetch_and_initialize_endpoints(&client, context, &mut None)
             .await
             .unwrap();
-        let table = computer::compute_new_league_table(&endpoints);
+        let table = computer::build_league_table(&endpoints);
 
         let state = AppState {
             endpoints: Arc::new(RwLock::new(Arc::new(endpoints))),
