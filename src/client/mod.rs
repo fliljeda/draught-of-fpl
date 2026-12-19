@@ -46,9 +46,9 @@ enum Source {
     Local(String),
 }
 
-fn deserialize_endpoint_struct<'a, T>(s: &'a str) -> Result<T, ClientError>
+fn deserialize_endpoint_struct<T>(s: &str) -> Result<T, ClientError>
 where
-    T: de::Deserialize<'a>,
+    T: de::DeserializeOwned,
 {
     serde_json::from_str(s).map_err(|e| ClientError::Json(format!("Found Error: {}", e)))
 }
@@ -133,39 +133,26 @@ impl Client {
 
 // High level FPL fetch methods
 impl Client {
-    /* Fetches from /league/xxx/details endpoint */
-    pub async fn get_league_details(&self, league_code: u32) -> Result<Details, ClientError> {
-        let url = format!(
-            "{api_base}/league/{league}/details",
-            api_base = self.get_base_url(),
-            league = league_code
-        );
-        let details = self.get(&url).await?;
+    // Fetches an endpoint by its path, such as "/game", and reads the JSON into T
+    async fn fetch<T: de::DeserializeOwned>(&self, path: &str) -> Result<T, ClientError> {
+        let url = format!("{}{}", self.get_base_url(), path);
+        let body = self.get(&url).await?;
+        deserialize_endpoint_struct(&body)
+    }
 
-        let details: Details = deserialize_endpoint_struct(&details)?;
-        Ok(details)
+    /* Fetches from /league/{league_code}/details endpoint */
+    pub async fn get_league_details(&self, league_code: u32) -> Result<Details, ClientError> {
+        self.fetch(&format!("/league/{league_code}/details")).await
     }
 
     /* Fetches from /game endpoint */
     pub async fn get_game(&self) -> Result<Game, ClientError> {
-        let url = format!("{api_base}/game", api_base = self.get_base_url());
-        let game = self.get(&url).await?;
-
-        let game: Game = deserialize_endpoint_struct(&game)?;
-        Ok(game)
+        self.fetch("/game").await
     }
 
-    /* Fetches from /entry/{team_code}/event/{gw} endpoint */
+    /* Fetches from /entry/{team}/event/{gw} endpoint */
     pub async fn get_team_gw(&self, team: u32, gw: u32) -> Result<TeamGw, ClientError> {
-        let url = format!(
-            "{api_base}/entry/{team}/event/{gw}",
-            api_base = self.get_base_url(),
-            team = team,
-            gw = gw
-        );
-        let team_gw = self.get(&url).await?;
-        let team_gw = deserialize_endpoint_struct(&team_gw)?;
-        Ok(team_gw)
+        self.fetch(&format!("/entry/{team}/event/{gw}")).await
     }
 
     pub async fn get_multiple_teams_gw(
@@ -189,16 +176,9 @@ impl Client {
         m
     }
 
-    /* Fetches from /entry/{team_code}/public endpoint */
+    /* Fetches from /entry/{team}/public endpoint */
     pub async fn get_team_info(&self, team: u32) -> Result<TeamInfo, ClientError> {
-        let url = format!(
-            "{api_base}/entry/{team}/public",
-            api_base = self.get_base_url(),
-            team = team
-        );
-        let team_info = self.get(&url).await?;
-        let team_info = deserialize_endpoint_struct(&team_info)?;
-        Ok(team_info)
+        self.fetch(&format!("/entry/{team}/public")).await
     }
 
     pub async fn get_multiple_teams_info(
@@ -224,28 +204,14 @@ impl Client {
         m
     }
 
-    /* Fetches from event/{gw}/live endpoint */
+    /* Fetches from /event/{gw}/live endpoint */
     pub async fn get_gw_points_live(&self, gw: u32) -> Result<Live, ClientError> {
-        let url = format!(
-            "{api_base}/event/{gw}/live",
-            api_base = self.get_base_url(),
-            gw = gw
-        );
-        let live = self.get(&url).await?;
-
-        let live: Live = deserialize_endpoint_struct(&live)?;
-        Ok(live)
+        self.fetch(&format!("/event/{gw}/live")).await
     }
 
     /* Fetches from /bootstrap-static endpoint */
     pub async fn get_static(&self) -> Result<StaticInfo, ClientError> {
-        let url = format!(
-            "{api_base}/bootstrap-static",
-            api_base = self.get_base_url()
-        );
-        let static_info = self.get(&url).await?;
-        let static_info = deserialize_endpoint_struct(&static_info)?;
-        Ok(static_info)
+        self.fetch("/bootstrap-static").await
     }
 }
 
