@@ -145,11 +145,7 @@ pub fn get_player_fixtures(
         .into_iter()
         .filter_map(|fixture| {
             let is_home = fixture.is_home(static_player.team);
-            let opponent_id = if is_home {
-                fixture.team_a?
-            } else {
-                fixture.team_h?
-            };
+            let opponent_id = fixture.opponent(static_player.team)?;
             let opponent = endpoints.club(opponent_id)?;
             Some(TableFixture {
                 id: fixture.id,

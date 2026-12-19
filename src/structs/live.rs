@@ -73,6 +73,15 @@ impl Fixture {
     pub fn is_home(&self, club_id: u32) -> bool {
         self.team_h == Some(club_id)
     }
+
+    // The club's opponent in this fixture
+    pub fn opponent(&self, club_id: u32) -> Option<u32> {
+        if self.is_home(club_id) {
+            self.team_a
+        } else {
+            self.team_h
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
