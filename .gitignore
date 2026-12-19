@@ -3,6 +3,5 @@
 /banished
 .idea/
 Config.toml
-Rocket.toml
 /db/api
 /issues
