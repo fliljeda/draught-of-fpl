@@ -34,7 +34,7 @@ Config (file or env) ─► initializer ─► Client (web or local files)
 - `src/initializer.rs` – `AppConfig` (TOML file or `DOF_*` env vars) and `AppContext` (league id, team ids, intervals).
 - `src/client/` – HTTP/local-file client for each FPL endpoint.
 - `src/fetcher.rs` – periodic fetch; failed endpoints are `None` and keep their previous value (`FplEndpoints::update`).
-- `src/computer.rs` – builds `LeagueTable`: entries, totals, projected points, auto-sub projection (`calculate_play_status`).
+- `src/computer.rs` – builds `LeagueTable`: entries, totals, projected points, auto-sub projection (`compute_play_status`).
 - `src/propcomp.rs` – small "property computations" over `FplEndpoints` (names, points, fixtures, bonus calculation).
 - `src/storage/endpoints.rs` – `FplEndpoints` (raw cached API data) and its partial-update type.
 - `src/storage/table.rs` – **`LeagueTable`, the JSON contract with the frontend.**
@@ -145,7 +145,7 @@ Base: `https://draft.premierleague.com/api`. Endpoints used: `/game`,
 - For a case no snapshot covers, a small hand-written test with `serde_json::json!` is
   fine. Computations written as pure functions over `FplEndpoints` (or smaller inputs)
   are the easiest to test that way.
-- Logic that most needs tests: `calculate_play_status` (auto-sub projection),
+- Logic that most needs tests: `compute_play_status` (auto-sub projection),
   projected-point totals, and `calculate_bonus_points`, which no snapshot exercises yet.
 - When fixing a bug, add a test that reproduces it first when practical.
 - Tests that hit the real FPL API must be `#[ignore]`.
