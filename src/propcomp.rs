@@ -95,7 +95,7 @@ pub fn compute_player_projected_points(
 }
 
 // The fixtures of the player's club this gameweek, with the opponent seen from the player's side
-pub fn get_player_fixtures(
+pub fn build_player_fixtures(
     endpoints: &FplEndpoints,
     static_player: &StaticElement,
     live_player: &LiveElement,
