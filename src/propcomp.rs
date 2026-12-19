@@ -299,17 +299,11 @@ pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> u32 {
     // The h2hmatch structure uses entry_id as the team identifier
     let team_id = get_team_id_from_entry_id(endpoints, team_id);
     if let Some(league_matches) = &endpoints.details.matches {
-        let h2h_match_opt = league_matches.iter().find(|league_match| {
-            league_match.event == current_gw
-                && (league_match.league_entry_1 == team_id
-                    || league_match.league_entry_2 == team_id)
-        });
-        if let Some(h2h_match) = h2h_match_opt {
-            let opponent = if h2h_match.league_entry_1 == team_id {
-                h2h_match.league_entry_2
-            } else {
-                h2h_match.league_entry_1
-            };
+        let opponent = league_matches
+            .iter()
+            .filter(|league_match| league_match.event == current_gw)
+            .find_map(|league_match| league_match.opponent(team_id));
+        if let Some(opponent) = opponent {
             return get_entry_id_from_team_id(endpoints, opponent);
         }
     }
