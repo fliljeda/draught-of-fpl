@@ -157,4 +157,12 @@ impl FplEndpoints {
             .iter()
             .find(|standings| standings.league_entry == league_entry_id)
     }
+
+    // A fixture of the current gameweek, from the live data
+    pub fn live_fixture(&self, fixture_id: u32) -> Option<&structs::live::Fixture> {
+        self.live
+            .fixtures
+            .iter()
+            .find(|fixture| fixture.id == fixture_id)
+    }
 }
