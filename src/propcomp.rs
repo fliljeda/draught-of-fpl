@@ -245,7 +245,9 @@ pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> u32 {
         .expect("Current event (gw) not present in endpoints when computing properties");
 
     // The h2hmatch structure uses entry_id as the team identifier
-    let team_id = get_team_id_from_entry_id(endpoints, team_id);
+    let Some(team_id) = get_team_id_from_entry_id(endpoints, team_id) else {
+        return 0;
+    };
     if let Some(league_matches) = &endpoints.details.matches {
         let opponent = league_matches
             .iter()
@@ -258,12 +260,9 @@ pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> u32 {
     0
 }
 
-// Returns 0 if ID does not exist.
-pub fn get_team_id_from_entry_id(endpoints: &FplEndpoints, entry_id: u32) -> u32 {
-    endpoints
-        .league_entry(entry_id)
-        .map(|entry| entry.id)
-        .unwrap_or(0)
+// None if the entry id is not in the league
+pub fn get_team_id_from_entry_id(endpoints: &FplEndpoints, entry_id: u32) -> Option<u32> {
+    endpoints.league_entry(entry_id).map(|entry| entry.id)
 }
 
 // Returns 0 if ID does not exist.

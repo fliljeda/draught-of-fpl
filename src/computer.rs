@@ -181,7 +181,7 @@ fn compute_league_entry(endpoints: &FplEndpoints, id: u32) -> TableEntry {
 }
 
 fn compute_h2h_info(endpoints: &FplEndpoints, id: u32) -> Option<H2HInfo> {
-    let team_id = propcomp::get_team_id_from_entry_id(endpoints, id);
+    let team_id = propcomp::get_team_id_from_entry_id(endpoints, id)?;
 
     let team_standings = endpoints.standings(team_id)?;
 
