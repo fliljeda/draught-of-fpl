@@ -127,6 +127,17 @@ teamCard = {
       let subbed_with_id = player.play_status.subbed_with;
       return this.team.players.find(p => p.id == subbed_with_id);
     },
+    rowPlayer(player) {
+      // The player a lineup row shows: the substitute when the starter is subbed off
+      return player.play_status.type == 'subbed_off' ? this.getSubbedWith(player) : player;
+    },
+    fixtureTag(player) {
+      // The opponents of the fixtures that are not over yet, eg. "ARS H"
+      return player.fixtures
+        .filter(fixture => !fixture.finished)
+        .map(fixture => fixture.opponent_short_name + ' ' + (fixture.is_home ? 'H' : 'A'))
+        .join(', ');
+    },
     getPlayerPointsString(player) {
       // Returns points on the format:
       // <points> -- if player has no projected bonus points
@@ -257,7 +268,7 @@ teamCard = {
                 </div>
               </div>
 
-
+              <span v-if="fixtureTag(rowPlayer(player))" class="fixture-tag">{{ fixtureTag(rowPlayer(player)) }}</span>
             </div>
 
             <div v-if="selectedPlayerId === player.id" class="inline-player-details" @click.stop>
@@ -268,6 +279,8 @@ teamCard = {
                 </div>
                 <span class="inline-player-score">{{ getPlayerPointsString(player) }} pts</span>
               </div>
+
+              <player-fixtures :player="player"></player-fixtures>
 
               <div
                 v-if="player.point_sources.some(source => source.points_total !== 0)"
@@ -305,6 +318,7 @@ teamCard = {
                 <span class="bench-player-name">{{ player.display_name }}</span>
                 <span class="dot" :class="getPointsStatusColorClass(player)">{{ getPlayerPointsString(player) }}</span>
                 <player-source-icons :player="player"></player-source-icons>
+                <span v-if="fixtureTag(player)" class="fixture-tag">{{ fixtureTag(player) }}</span>
               </button>
 
               <div v-if="selectedPlayerId === player.id" class="inline-player-details bench-player-details">
@@ -315,6 +329,8 @@ teamCard = {
                   </div>
                 <span class="inline-player-score">{{ getPlayerPointsString(player) }} pts</span>
                 </div>
+
+                <player-fixtures :player="player"></player-fixtures>
 
                 <div
                   v-if="player.point_sources.some(source => source.points_total !== 0)"
@@ -400,6 +416,35 @@ app.component('player-source-icons', {
       :key="source.fixture + '-' + source.stat + '-' + index"
       :source="source"></point-source-icon>
   </span>`
+});
+
+app.component('player-fixtures', {
+  props: { player: Object },
+  methods: {
+    fixtureState(fixture) {
+      // The kickoff time before the fixture starts, then the score with the player's club first
+      if (!fixture.started) {
+        if (!fixture.kickoff_time) {
+          return '';
+        }
+        const kickoff = new Date(fixture.kickoff_time);
+        return kickoff.toLocaleString([], {
+          weekday: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23'
+        });
+      }
+      const own = fixture.is_home ? fixture.home_score : fixture.away_score;
+      const other = fixture.is_home ? fixture.away_score : fixture.home_score;
+      return own + '–' + other;
+    }
+  },
+  template: `<div v-if="player.fixtures.length" class="player-fixtures">
+    <div v-for="fixture in player.fixtures" :key="fixture.opponent_short_name + fixture.kickoff_time">
+      {{ fixture.opponent_name }} ({{ fixture.is_home ? 'H' : 'A' }})<span v-if="fixtureState(fixture)"> · {{ fixtureState(fixture) }}</span>
+    </div>
+  </div>`
 });
 
 app.component('team-card', teamCard)
