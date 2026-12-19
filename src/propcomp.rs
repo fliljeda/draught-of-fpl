@@ -88,19 +88,14 @@ pub fn compute_player_has_upcoming_fixtures(
     fixtures.iter().any(|f| !f.started)
 }
 
-pub fn compute_player_team(endpoints: &FplEndpoints, player: &StaticElement) -> TableTeam {
+// None if the player's club is missing from bootstrap-static
+pub fn compute_player_team(endpoints: &FplEndpoints, player: &StaticElement) -> Option<TableTeam> {
     let team = endpoints
         .static_info
         .teams
         .iter()
-        .find(|team| player.team == team.id)
-        .unwrap_or_else(|| {
-            panic!(
-                "Can't find team with ID: {} for player with id {}",
-                player.team, player.id
-            )
-        });
-    TableTeam {
+        .find(|team| player.team == team.id)?;
+    Some(TableTeam {
         id: team.id,
         name: String::from(&team.name),
         short_name: String::from(&team.short_name),
@@ -113,7 +108,7 @@ pub fn compute_player_team(endpoints: &FplEndpoints, player: &StaticElement) -> 
             "https://draft.premierleague.com/dist/img/shirts/standard/shirt_{}_1-36.png",
             team.code
         ),
-    }
+    })
 }
 
 // Projected points calculates the sum of the points from all point sources and if calculates how
@@ -329,21 +324,16 @@ pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> u32 
         .unwrap_or(0)
 }
 
-pub fn get_player_from_static(endpoints: &FplEndpoints, player_id: u32) -> &StaticElement {
+pub fn find_static_player(endpoints: &FplEndpoints, player_id: u32) -> Option<&StaticElement> {
     endpoints
         .static_info
         .elements
         .iter()
         .find(|element| element.id == player_id)
-        .unwrap_or_else(|| panic!("Player Id {} does not exist in bootstrap-static", player_id))
 }
 
-pub fn get_player_from_live(endpoints: &FplEndpoints, player_id: u32) -> &LiveElement {
-    endpoints
-        .live
-        .elements
-        .get(player_id.to_string().as_str())
-        .unwrap_or_else(|| panic!("Player Id {} does not exist in live endpoint", player_id))
+pub fn find_live_player(endpoints: &FplEndpoints, player_id: u32) -> Option<&LiveElement> {
+    endpoints.live.elements.get(player_id.to_string().as_str())
 }
 
 fn get_team_info_entry(endpoints: &FplEndpoints, team_id: u32) -> Option<&TeamInfoEntry> {
@@ -370,7 +360,7 @@ mod tests {
         // Removing the first player leaves a gap, as if FPL had removed a player
         endpoints.static_info.elements.remove(0);
 
-        let player = get_player_from_static(&endpoints, 350);
+        let player = find_static_player(&endpoints, 350).unwrap();
         assert_eq!(get_player_full_name(player), "Alisson Becker");
     }
 }

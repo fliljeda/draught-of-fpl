@@ -120,11 +120,13 @@ async fn get_player(
     Path(id): Path<u32>,
 ) -> Result<String, (StatusCode, String)> {
     match state.endpoints.read() {
-        Ok(ep) => {
-            let full_name =
-                propcomp::get_player_full_name(propcomp::get_player_from_static(&ep, id));
-            Ok(format!("Player: {} with id {}\n", full_name, id))
-        }
+        Ok(ep) => match propcomp::find_static_player(&ep, id) {
+            Some(player) => {
+                let full_name = propcomp::get_player_full_name(player);
+                Ok(format!("Player: {} with id {}\n", full_name, id))
+            }
+            None => Err((StatusCode::NOT_FOUND, format!("No player with id {}\n", id))),
+        },
         Err(_) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
             String::from("Error reading endpoints"),
