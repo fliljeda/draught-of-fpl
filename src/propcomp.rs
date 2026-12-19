@@ -357,7 +357,7 @@ mod tests {
         let context = initializer::initialize_app_context(&client, 26952)
             .await
             .unwrap();
-        let mut endpoints = fetcher::fetch_and_initialize_endpoints(&client, context)
+        let mut endpoints = fetcher::fetch_and_initialize_endpoints(&client, context, &mut None)
             .await
             .unwrap();
 

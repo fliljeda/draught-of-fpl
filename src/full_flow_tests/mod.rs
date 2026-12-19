@@ -89,7 +89,7 @@ fn get(snapshot: &str, path: &str) -> (StatusCode, String) {
         let context = initializer::initialize_app_context(&client, LEAGUE_ID)
             .await
             .unwrap();
-        let endpoints = fetcher::fetch_and_initialize_endpoints(&client, context)
+        let endpoints = fetcher::fetch_and_initialize_endpoints(&client, context, &mut None)
             .await
             .unwrap();
         let table = computer::compute_new_league_table(&endpoints);
