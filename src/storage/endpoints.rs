@@ -120,4 +120,9 @@ impl FplEndpoints {
             .iter()
             .find(|club| club.id == club_id)
     }
+
+    // A league team's info from /entry/{entry_id}/public
+    pub fn team_info(&self, entry_id: u32) -> Option<&structs::teaminfo::Entry> {
+        self.teams_infos.get(&entry_id).map(|info| &info.entry)
+    }
 }
