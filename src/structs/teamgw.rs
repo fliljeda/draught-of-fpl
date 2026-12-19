@@ -12,6 +12,11 @@ impl TeamGw {
     pub fn subbed_in(&self, player_id: u32) -> bool {
         self.subs.iter().any(|sub| sub.element_in == player_id)
     }
+
+    // Whether FPL has already subbed the player out
+    pub fn subbed_out(&self, player_id: u32) -> bool {
+        self.subs.iter().any(|sub| sub.element_out == player_id)
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]

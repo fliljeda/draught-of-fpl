@@ -54,11 +54,7 @@ pub fn get_player_news(player: &StaticElement) -> Option<String> {
 pub fn compute_player_is_on_field(pick: &TeamGwPick, team_gw: &TeamGw) -> bool {
     let selected_on_field = pick.position <= 11;
     let substituted_in = team_gw.subbed_in(pick.element);
-    let substituted_out = team_gw
-        .subs
-        .iter()
-        .find(|x| x.element_out == pick.element)
-        .is_some();
+    let substituted_out = team_gw.subbed_out(pick.element);
 
     (selected_on_field && !substituted_out) || substituted_in
 }
