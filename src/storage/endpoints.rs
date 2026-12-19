@@ -138,4 +138,15 @@ impl FplEndpoints {
             .iter()
             .find(|entry| entry.entry_id == entry_id)
     }
+
+    // A league team by its league entry id, the id used in standings and H2H matches
+    pub fn league_entry_by_id(
+        &self,
+        league_entry_id: u32,
+    ) -> Option<&structs::details::LeagueEntry> {
+        self.details
+            .league_entries
+            .iter()
+            .find(|entry| entry.id == league_entry_id)
+    }
 }
