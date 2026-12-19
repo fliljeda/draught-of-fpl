@@ -1,6 +1,6 @@
 # Multi-stage Dockerfile for Draught of FPL
 # Stage 1: Builder Dependencies
-FROM rust:1.92 AS deps
+FROM rust:1.92-trixie AS deps
 
 WORKDIR /build
 
@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/build/target \
     cp /build/target/release/draught-of-fpl /draught-of-fpl
 
 # Stage 3: Runtime
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
 WORKDIR /app
 
