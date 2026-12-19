@@ -277,7 +277,7 @@ fn extract_players(endpoints: &FplEndpoints, entry_id: u32) -> Vec<TablePlayer> 
         };
         players.push(player);
     }
-    calculate_play_status(&mut players);
+    compute_play_status(&mut players);
 
     players
 }
@@ -337,7 +337,7 @@ fn calculate_projected_point_explanation(
     explanations
 }
 
-fn calculate_play_status(players: &mut [TablePlayer]) {
+fn compute_play_status(players: &mut [TablePlayer]) {
     // Sort players by pick_number to ensure bench order
     players.sort_by_key(|p1| p1.pick_number);
 
