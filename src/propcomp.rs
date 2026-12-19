@@ -6,7 +6,7 @@
 // understood what the difference is, but they both are used for different
 // parts of the FPL api.
 use crate::storage::{
-    table::{InjuryStatus, Scoring, TableFixture, TablePointSource, TableTeam},
+    table::{Scoring, TableFixture, TablePointSource, TableTeam},
     FplEndpoints,
 };
 use crate::structs::{
@@ -14,10 +14,6 @@ use crate::structs::{
     staticinfo::Element as StaticElement,
     teamgw::{Pick as TeamGwPick, TeamGw},
 };
-
-pub fn get_player_injury_status(player: &StaticElement) -> InjuryStatus {
-    InjuryStatus::from_fpl_str(&player.status)
-}
 
 pub fn get_player_news(player: &StaticElement) -> Option<String> {
     match &player.news {
