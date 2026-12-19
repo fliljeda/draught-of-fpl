@@ -300,8 +300,7 @@ pub fn get_team_owner_name(endpoints: &FplEndpoints, team_id: u32) -> String {
 // Returns 0 if ID does not exist or if not H2H league.
 pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> u32 {
     let current_gw = endpoints
-        .game
-        .current_event
+        .current_gw()
         .expect("Current event (gw) not present in endpoints when computing properties");
 
     // The h2hmatch structure uses entry_id as the team identifier
