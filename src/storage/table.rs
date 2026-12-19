@@ -250,28 +250,23 @@ pub struct H2HInfo {
     pub current_opponent: u32,
 }
 
-#[derive(Serialize, Deserialize, Debug, PartialEq)]
+// Read from FPL's one-letter code, and sent to the frontend in lowercase ("available").
+// Any other code reads as Available.
+#[derive(Serialize, Deserialize, Debug, PartialEq, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
 pub enum InjuryStatus {
-    Available, // "a" Green marked
-    Doubt,     // "d" Yellow marked
+    #[serde(alias = "d")]
+    Doubt, // "d" Yellow marked
+    #[serde(alias = "u", alias = "i", alias = "s", alias = "n")]
     Unavailable, // "u" Red marked (will not show up in list of players on FPL site)
-               // I see no point currently to use these, but I will let them stay in case they mean something
-               // and will refer their FPL status to Unavailable
-               //Injured,        // "i" Red marked
-               //Suspended,      // "s" Red marked
-               //N,      // "n" Red marked (not available? what does n stand for?)
-}
-
-impl InjuryStatus {
-    pub fn from_fpl_str(injury_status: &str) -> InjuryStatus {
-        match injury_status {
-            "a" => InjuryStatus::Available,
-            "d" => InjuryStatus::Doubt,
-            "u" | "i" | "s" | "n" => InjuryStatus::Unavailable,
-            _ => InjuryStatus::Available,
-        }
-    }
+    // I see no point currently to use these, but I will let them stay in case they mean something
+    // and will refer their FPL status to Unavailable
+    //Injured,        // "i" Red marked
+    //Suspended,      // "s" Red marked
+    //N,      // "n" Red marked (not available? what does n stand for?)
+    // Last, because serde's fallback for unknown codes has to be the last variant
+    #[serde(alias = "a", other)]
+    Available, // "a" Green marked
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
@@ -320,6 +315,28 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&Scoring::Classic).unwrap(),
             "\"Classic\""
+        );
+    }
+
+    #[test]
+    fn injury_status_is_read_from_fpl_codes() {
+        let read =
+            |code: &str| -> InjuryStatus { serde_json::from_str(&format!("\"{code}\"")).unwrap() };
+
+        assert_eq!(read("a"), InjuryStatus::Available);
+        assert_eq!(read("d"), InjuryStatus::Doubt);
+        assert_eq!(read("u"), InjuryStatus::Unavailable);
+        assert_eq!(read("i"), InjuryStatus::Unavailable);
+        assert_eq!(read("s"), InjuryStatus::Unavailable);
+        assert_eq!(read("n"), InjuryStatus::Unavailable);
+        assert_eq!(read("x"), InjuryStatus::Available);
+    }
+
+    #[test]
+    fn injury_status_is_sent_to_the_frontend_in_lowercase() {
+        assert_eq!(
+            serde_json::to_string(&InjuryStatus::Doubt).unwrap(),
+            "\"doubt\""
         );
     }
 }

@@ -251,7 +251,7 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
         let has_upcoming_fixtures =
             propcomp::compute_player_has_upcoming_fixtures(endpoints, live_player);
         let news = propcomp::get_player_news(static_player);
-        let status = propcomp::get_player_injury_status(static_player);
+        let status = static_player.status;
 
         let player = TablePlayer {
             id,

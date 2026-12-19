@@ -26,7 +26,7 @@ pub struct Element {
     pub bps: Option<i32>,
     pub creativity: Option<String>,
     pub ep_this: Option<i32>,
-    pub status: String,
+    pub status: crate::storage::table::InjuryStatus,
     pub penalties_missed: Option<i32>,
     pub id: u32,
     pub element_type: u32,
