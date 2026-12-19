@@ -71,3 +71,16 @@ pub struct H2HMatch {
     //pub winning_league_entry: Option<u32>,
     //pub winning_method: Option<String>, // Unclear what this is as this is developed before first GW is over, but probably something like "w"/"d" and if "d" the winning entry is useless
 }
+
+impl H2HMatch {
+    // The opponent of a team in this match, by league entry id. None if the team doesn't play it.
+    pub fn opponent(&self, league_entry_id: u32) -> Option<u32> {
+        if self.league_entry_1 == league_entry_id {
+            Some(self.league_entry_2)
+        } else if self.league_entry_2 == league_entry_id {
+            Some(self.league_entry_1)
+        } else {
+            None
+        }
+    }
+}
