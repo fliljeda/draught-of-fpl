@@ -69,7 +69,7 @@ pub fn compute_player_team(endpoints: &FplEndpoints, player: &StaticElement) -> 
 // many bonus points the BPS would give the player. Does not calculate bonus points if bonus has
 // already been applied to the player.
 // Returns 0 if there are no fixtures for the player
-pub fn get_player_projected_points(
+pub fn compute_player_projected_points(
     endpoints: &FplEndpoints,
     player: &LiveElement,
     player_id: u32,
