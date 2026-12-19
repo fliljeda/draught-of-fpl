@@ -53,11 +53,7 @@ pub fn get_player_news(player: &StaticElement) -> Option<String> {
 // "is on field" happens if the player was selected to play on field or is a part of the substitutes
 pub fn compute_player_is_on_field(pick: &TeamGwPick, team_gw: &TeamGw) -> bool {
     let selected_on_field = pick.position <= 11;
-    let substituted_in = team_gw
-        .subs
-        .iter()
-        .find(|x| x.element_in == pick.element)
-        .is_some();
+    let substituted_in = team_gw.subbed_in(pick.element);
     let substituted_out = team_gw
         .subs
         .iter()
