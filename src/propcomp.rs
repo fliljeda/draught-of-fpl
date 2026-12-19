@@ -254,7 +254,7 @@ pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> u32 {
             .filter(|league_match| league_match.event == current_gw)
             .find_map(|league_match| league_match.opponent(team_id));
         if let Some(opponent) = opponent {
-            return get_entry_id_from_team_id(endpoints, opponent);
+            return get_entry_id_from_team_id(endpoints, opponent).unwrap_or(0);
         }
     }
     0
@@ -265,12 +265,11 @@ pub fn get_team_id_from_entry_id(endpoints: &FplEndpoints, entry_id: u32) -> Opt
     endpoints.league_entry(entry_id).map(|entry| entry.id)
 }
 
-// Returns 0 if ID does not exist.
-pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> u32 {
+// None if the league entry id is not in the league
+pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> Option<u32> {
     endpoints
         .league_entry_by_id(team_id)
         .map(|entry| entry.entry_id)
-        .unwrap_or(0)
 }
 
 #[cfg(test)]
