@@ -354,8 +354,12 @@ mod tests {
         let root = env!("CARGO_MANIFEST_DIR");
         let api = format!("{root}/tests/snapshots/2026-10-31-gw8-finished-gw/api");
         let client = Client::new_local(Some(api)).unwrap();
-        let context = initializer::initialize_app_context(&client, 26952).await;
-        let mut endpoints = fetcher::fetch_and_initialize_endpoints(&client, context).await;
+        let context = initializer::initialize_app_context(&client, 26952)
+            .await
+            .unwrap();
+        let mut endpoints = fetcher::fetch_and_initialize_endpoints(&client, context)
+            .await
+            .unwrap();
 
         // Removing the first player leaves a gap, as if FPL had removed a player
         endpoints.static_info.elements.remove(0);
