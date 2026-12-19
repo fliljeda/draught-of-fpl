@@ -16,12 +16,9 @@ use crate::structs::{
     teaminfo::Entry as TeamInfoEntry,
 };
 
+// The player's news, or None if FPL sends none or an empty string
 pub fn get_player_news(player: &StaticElement) -> Option<String> {
-    match &player.news {
-        None => None,
-        Some(x) if x.is_empty() => None,
-        Some(x) => Some(x.clone()),
-    }
+    player.news.clone().filter(|news| !news.is_empty())
 }
 
 // "is on field" happens if the player was selected to play on field or is a part of the substitutes
