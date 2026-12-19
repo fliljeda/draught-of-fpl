@@ -221,20 +221,14 @@ pub struct TablePointSource {
     pub stat: String,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+// Read from FPL's code ("h" or "c"), and sent to the frontend by name ("H2H" or "Classic").
+// Any other code reads as Classic.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy)]
 pub enum Scoring {
+    #[serde(alias = "h")]
     H2H,
+    #[serde(other)]
     Classic,
-}
-
-impl Scoring {
-    pub fn from_fpl_str(fpl_scoring_str: &str) -> Scoring {
-        match fpl_scoring_str {
-            "c" => Scoring::Classic,
-            "h" => Scoring::H2H,
-            _ => Scoring::Classic,
-        }
-    }
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -303,4 +297,29 @@ pub enum PlayStatus {
     // not yet able to project what the status is for the player.
     #[serde(rename = "none")]
     Unknown,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scoring_is_read_from_fpl_codes() {
+        let h2h: Scoring = serde_json::from_str("\"h\"").unwrap();
+        let classic: Scoring = serde_json::from_str("\"c\"").unwrap();
+        let unknown: Scoring = serde_json::from_str("\"x\"").unwrap();
+
+        assert!(matches!(h2h, Scoring::H2H));
+        assert!(matches!(classic, Scoring::Classic));
+        assert!(matches!(unknown, Scoring::Classic));
+    }
+
+    #[test]
+    fn scoring_is_sent_to_the_frontend_by_name() {
+        assert_eq!(serde_json::to_string(&Scoring::H2H).unwrap(), "\"H2H\"");
+        assert_eq!(
+            serde_json::to_string(&Scoring::Classic).unwrap(),
+            "\"Classic\""
+        );
+    }
 }
