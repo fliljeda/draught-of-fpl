@@ -3,50 +3,55 @@ Draught of FPL is an intermediator for a [Fantasy Premier League Draft](https://
 
 While the official site has almost all the good information that you could want, it falls short in
 some aspects, most notably an updated overview of the entire league. The main feature of this
-application is to provide a view of the league table that is updated during the games. 
+application is to provide a view of the league table that is updated during the games.
 This is done using the API used and provided by the official web page.
 
-All APIs from the leagues are publicly available and the only necessity for logging in with 
+All APIs from the leagues are publicly available and the only necessity for logging in with
 credentials is to find your league ID
 
-## High level architecture
+## How it works
 
-1. Read Config.toml to configure the context of the program such as ID of the league we want information from.
-2. Sets up a fetch thread that in intervals fetches new information from the FPL api
-3. Sets up a compute thread that in intervals computes the values that we want to provide in the intermediate api
-4. Use [rocket.rs](https://rocket.rs/) to set up a web server that serves selected values computed in the compute thread
+1. Reads the configuration, most importantly the ID of the league.
+2. A fetch task gets new data from the FPL API every 60 seconds.
+3. A compute task builds the league table every 30 seconds, including projected bonus points and
+   projected auto-subs.
+4. An [Axum](https://github.com/tokio-rs/axum) web server serves the table as JSON on `/table` and
+   the frontend in `www/vue`, which shows the table and updates it every 30 seconds.
 
-### Configuring the application
-
-The configuration for this server is done using a .toml file (default ./Config.toml) which is
-serialized using a [TOML](https://toml.io/) parser when the server starts. The structure of this configuration file is
-best observed in the code of `src/initializer.rs` but the intention is to have **Config.toml** updated with default
-values in the repository.
-
-The only mandatory element of the configuration file is the league code as 
-```
-league_id = 1337
-```
-
-#### Configuring rocket.rs server
-
-See rocket.rs own [configuration tutorial](https://rocket.rs/v0.4/guide/configuration/#rockettoml)
-where things like server port can be configured. This is done using the Rocket.toml configuration 
-file.
+The fields of the table are explained by the comments in `src/storage/table.rs`.
 
 ## Getting started
 
-To run the server it should suffice to configure and use [cargo](https://doc.rust-lang.org/cargo/)
-to either run the server directly or build a binary. `Note that the configuration file is relative
-to the execution`
+Copy the example configuration and set your league ID in it:
+
+```
+cp Config.toml.example Config.toml
+cargo run -- -f Config.toml
+```
+
+Then open http://localhost:8000. Run it from the repository root, since the frontend is served
+from `./www/vue` by default.
+
+Without `-f`, the configuration is read from environment variables instead. Only the league ID is
+required:
+
+| Config.toml   | Environment variable | Default        |
+|---------------|----------------------|----------------|
+| `league_id`   | `DOF_LEAGUE_ID`      | required       |
+| `local_fetch` | `DOF_LOCAL_FETCH`    | `false`        |
+| `local_url`   | `DOF_LOCAL_URL`      | `/fpl/api`     |
+| `server_port` | `DOF_SERVER_PORT`    | `8000`         |
+| `asset_path`  | `DOF_ASSET_PATH`     | `./www/vue`    |
+
+Set `RUST_LOG=draught_of_fpl=debug` for more logging. The default level is INFO.
 
 ### Getting league code from FPL
 
 Go to [FPL Draft website](https://draft.premierleague.com) and login with your credentials.
 
-Open https://draft.premierleague.com/api/bootstrap-dynamic in the browser and find the 
+Open https://draft.premierleague.com/api/bootstrap-dynamic in the browser and find the
 set called "leagues" and select the ID of the league you want to set up the server.
-```  
+```
 "leagues": [
        {
          "id": 1337,
@@ -57,87 +62,39 @@ set called "leagues" and select the ID of the league you want to set up the serv
 
 ### Local database
 
-If you don't want to stress the official FPL servers there is an option of fetching all the 
-information from the file system where the path to an `/api` is used as the prefix and all 
-the requests will be directed towards the path afterwards. Example `/bootstrap-static` is read
-from a file called: `/fpl/api/bootstrap-static`
+If you don't want to stress the official FPL servers, the data can be read from files instead.
+Set `local_fetch = true`, and `local_url` to a folder laid out like the API's URL paths. For
+example, `/bootstrap-static` is then read from `<local_url>/bootstrap-static`.
 
-Reading from files instead of fetching from Fpl API is configured by setting `local_fetch` to true
-like: `local_fetch = true` 
-in the configuration [TOML](https://toml.io/). This disabled by default.
-
-The API root is by default `/fpl/api` but can be configured by setting the `local_url` to the
-root of the local file database. Example `local_url = /fpl/api` 
-
-#### Building local database
-
-Inside this repository is a directory called `db` and within it a shell script `create-db.sh`.
-This script will build the local database in the directory from where it is run. It needs the
-league id as the first argument, and requires `curl` and `jq` to be installed on the system. 
-The database is of course frozen in time, and it is recommended to remove the local database 
-before running the script again, as it tries to not overwrite existing files.
-
-Example:
+`db/create-db.py` builds such a folder in `db/api`. It needs Python with `requests`, and the league
+ID as its argument. `--all-gws` fetches every gameweek so far instead of only the current one.
 
 ```
 cd db
-./create-db.sh 1337
+python create-db.py 1337
 ```
 
-builds a directory called `api` under which the important endpoints should be available. 
+The data is frozen in time, and the script does not overwrite existing files, so remove `db/api`
+before running it again.
+
+## Tests
 
 ```
-r@u:~/db$ tree 
-.
-├── api
-│   ├── bootstrap-static
-│   ├── entry
-│   │   ├── 55
-│   │   │   ├── event
-│   │   │   │   ├── 1
-│   │   │   │   └── 2
-│   │   │   └── public
-│   │   └── 105
-│   │       ├── event
-│   │       │   ├── 1
-│   │       │   └── 2
-│   │       └── public
-│   ├── event
-│   │   └── 1
-│   │       └── live
-│   │   └── 2
-│   │       └── live
-│   ├── game
-│   └── league
-│       └── 1337
-│           └── details
-└── create-db.sh
+cargo test
 ```
 
-## Response: Table Structure
+The tests run offline on saved FPL responses in `tests/snapshots/`. `db/snapshot.py` saves new
+ones, with the league members' names replaced.
 
-Explanations for the values within the table exist as comments in the table code.
+## Docker and deployment
 
-## TLS
+`docker/build_app_container.sh` builds the image as `dof:latest`, and
+`docker/run_app_container.sh` runs it on port 8000.
 
-We add TLS functionality to draught-of-fpl by configuring TLS for the rocket framework.
-Instructions on how to do this is found [here](https://rocket.rs/v0.4/guide/configuration/#configuring-tls)
+The deployment in `stack/` runs the image behind Traefik, which also handles HTTPS with Let's
+Encrypt. See `stack/DEPLOYREADME.md`.
 
-Add the following to **Rocket.toml**
-```
-[global.tls]
-certs = "/path/to/cert.pem"
-key = "/path/to/key.pem"
-```
-The two values to set are links to a certificate and private key. We 
-can generate self-signed certificates using the following command 
-which outputs **key.pem** and **cert.pem** into the current directorry
+## Contributing
 
-```
-# -nodes required because Rocket does not handle encrypted private key by default
-openssl req -x509 -sha256 -nodes -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365
-```
-
-If you don't want a self-signed certificate we can use
- [Let's Encrypt](https://letsencrypt.org/getting-started/) 
-that recommends using [certbot](https://certbot.eff.org/) but requires a bit more of a setup.
+`AGENTS.md` describes the code layout, the conventions for commits and tests, and the quirks of
+the FPL API.
