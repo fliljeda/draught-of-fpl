@@ -242,7 +242,7 @@ fn build_players(endpoints: &FplEndpoints, entry_id: u32) -> Vec<TablePlayer> {
         let projected_points =
             propcomp::compute_player_projected_points(endpoints, live_player, player_id);
         let point_sources = propcomp::get_player_point_sources(endpoints, live_player);
-        let fixtures = propcomp::get_player_fixtures(endpoints, static_player, live_player);
+        let fixtures = propcomp::build_player_fixtures(endpoints, static_player, live_player);
         let on_field = propcomp::compute_player_is_on_field(pick, team_entry);
         let pick_number = pick.position;
         let has_played = live_player.stats.minutes > 0;
