@@ -133,6 +133,20 @@ impl Client {
 
 // High level FPL fetch methods
 impl Client {
+    // Runs the same fetch for every team at once. The results are keyed by team.
+    async fn fetch_for_teams<T, F, Fut>(
+        &self,
+        teams: &[u32],
+        fetch: F,
+    ) -> HashMap<u32, Result<T, ClientError>>
+    where
+        F: Fn(u32) -> Fut,
+        Fut: std::future::Future<Output = Result<T, ClientError>>,
+    {
+        let results = join_all(teams.iter().map(|team| fetch(*team))).await;
+        teams.iter().copied().zip(results).collect()
+    }
+
     // Fetches an endpoint by its path, such as "/game", and reads the JSON into T
     async fn fetch<T: de::DeserializeOwned>(&self, path: &str) -> Result<T, ClientError> {
         let url = format!("{}{}", self.get_base_url(), path);
@@ -160,20 +174,8 @@ impl Client {
         teams: &[u32],
         gw: u32,
     ) -> HashMap<u32, Result<TeamGw, ClientError>> {
-        let futures = teams
-            .iter()
-            .map(|team_id| self.get_team_gw(*team_id, gw))
-            .collect::<Vec<_>>();
-
-        let team_gws: Vec<Result<TeamGw, ClientError>> = join_all(futures).await;
-
-        let mut m: HashMap<u32, Result<TeamGw, ClientError>> = HashMap::new();
-
-        // Assumes same ordering of teams and team_gws which futures::join_all guarantees
-        team_gws.into_iter().enumerate().for_each(|(i, team_gw)| {
-            m.insert(teams[i], team_gw);
-        });
-        m
+        self.fetch_for_teams(teams, |team| self.get_team_gw(team, gw))
+            .await
     }
 
     /* Fetches from /entry/{team}/public endpoint */
@@ -185,23 +187,8 @@ impl Client {
         &self,
         teams: &[u32],
     ) -> HashMap<u32, Result<TeamInfo, ClientError>> {
-        let futures = teams
-            .iter()
-            .map(|team_id| self.get_team_info(*team_id))
-            .collect::<Vec<_>>();
-
-        let team_infos: Vec<Result<TeamInfo, ClientError>> = join_all(futures).await;
-
-        let mut m: HashMap<u32, Result<TeamInfo, ClientError>> = HashMap::new();
-
-        // Assumes same ordering of teams and team_gws which futures::join_all guarantees
-        team_infos
-            .into_iter()
-            .enumerate()
-            .for_each(|(i, team_info)| {
-                m.insert(teams[i], team_info);
-            });
-        m
+        self.fetch_for_teams(teams, |team| self.get_team_info(team))
+            .await
     }
 
     /* Fetches from /event/{gw}/live endpoint */
