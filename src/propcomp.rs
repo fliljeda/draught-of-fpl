@@ -15,11 +15,6 @@ use crate::structs::{
     teamgw::{Pick as TeamGwPick, TeamGw},
 };
 
-// Gets the display name for a FPL player
-pub fn get_player_display_name(player: &StaticElement) -> String {
-    String::from(&player.web_name)
-}
-
 pub fn get_player_position(player: &StaticElement) -> u32 {
     player.element_type
 }
