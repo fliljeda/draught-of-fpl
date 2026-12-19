@@ -77,14 +77,26 @@ impl AppConfig {
     }
 }
 
-pub async fn initialize_app_context(client: &Client, league_id: u32) -> AppContext {
-    let game = client.get_game().await.unwrap();
-    game.current_event
-        .expect("No game week found when initializing appContext, must be preseason!");
-    let details = client
-        .get_league_details(league_id)
-        .await
-        .expect("Something went wrong with parsing league details in initialization");
+// None if the game or league details could not be fetched, or the season has not started
+pub async fn initialize_app_context(client: &Client, league_id: u32) -> Option<AppContext> {
+    let game = match client.get_game().await {
+        Ok(game) => game,
+        Err(e) => {
+            tracing::error!("Could not fetch the game at startup: {}", e);
+            return None;
+        }
+    };
+    if game.current_event.is_none() {
+        tracing::error!("No current gameweek at startup, the season has not started");
+        return None;
+    }
+    let details = match client.get_league_details(league_id).await {
+        Ok(details) => details,
+        Err(e) => {
+            tracing::error!("Could not fetch the league details at startup: {}", e);
+            return None;
+        }
+    };
 
     let team_ids = details.league_entries.iter().map(|x| x.entry_id).collect();
 
@@ -92,10 +104,25 @@ pub async fn initialize_app_context(client: &Client, league_id: u32) -> AppConte
 
     let static_info_fetch_freq = Duration::from_millis(1_800_000);
 
-    AppContext {
+    Some(AppContext {
         league_id,
         team_ids,
         fetch_sleep_duration,
         static_info_fetch_freq,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn failed_fetch_at_startup_gives_no_app_context() {
+        // Every fetch fails, because this folder does not exist
+        let client = Client::new_local(Some(String::from("does-not-exist"))).unwrap();
+
+        let context = initialize_app_context(&client, 26952).await;
+
+        assert!(context.is_none());
     }
 }

@@ -22,7 +22,8 @@ pub struct FplEndpointsUpdate {
 }
 
 impl FplEndpoints {
-    pub fn initialize_from_update(update: FplEndpointsUpdate) -> FplEndpoints {
+    // None if any endpoint is missing, since the first table needs all of them
+    pub fn initialize_from_update(update: FplEndpointsUpdate) -> Option<FplEndpoints> {
         let FplEndpointsUpdate {
             details,
             game,
@@ -32,29 +33,29 @@ impl FplEndpoints {
             teams_infos,
         } = update;
 
-        let details = details.unwrap();
-        let game = game.unwrap();
-        let live = live.unwrap();
-        let static_info = static_info.unwrap();
+        let details = details?;
+        let game = game?;
+        let live = live?;
+        let static_info = static_info?;
 
         let mut new_teams_gws: HashMap<u32, structs::TeamGw> = HashMap::new();
-        teams_gws.into_iter().for_each(|(key, val)| {
-            new_teams_gws.insert(key, val.unwrap());
-        });
+        for (key, val) in teams_gws {
+            new_teams_gws.insert(key, val?);
+        }
 
         let mut new_teams_infos: HashMap<u32, structs::TeamInfo> = HashMap::new();
-        teams_infos.into_iter().for_each(|(key, val)| {
-            new_teams_infos.insert(key, val.unwrap());
-        });
+        for (key, val) in teams_infos {
+            new_teams_infos.insert(key, val?);
+        }
 
-        FplEndpoints {
+        Some(FplEndpoints {
             details,
             game,
             live,
             static_info,
             teams_gws: new_teams_gws,
             teams_infos: new_teams_infos,
-        }
+        })
     }
 
     pub fn update(&mut self, other: FplEndpointsUpdate) {

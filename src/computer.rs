@@ -538,8 +538,12 @@ mod tests {
         let root = env!("CARGO_MANIFEST_DIR");
         let api = format!("{root}/tests/snapshots/{snapshot}/api");
         let client = Client::new_local(Some(api)).unwrap();
-        let context = initializer::initialize_app_context(&client, 26952).await;
-        fetcher::fetch_and_initialize_endpoints(&client, context).await
+        let context = initializer::initialize_app_context(&client, 26952)
+            .await
+            .unwrap();
+        fetcher::fetch_and_initialize_endpoints(&client, context)
+            .await
+            .unwrap()
     }
 
     fn team<'a>(table: &'a LeagueTable, team_name: &str) -> &'a TableEntry {

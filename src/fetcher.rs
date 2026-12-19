@@ -73,10 +73,11 @@ fn handle_error_into_option<T>(res: Result<T, ClientError>) -> Option<T> {
     }
 }
 
+// None if anything needed for the first table could not be fetched
 pub async fn fetch_and_initialize_endpoints(
     client: &Client,
     context: crate::AppContext,
-) -> FplEndpoints {
+) -> Option<FplEndpoints> {
     let mut last_fetch: Option<time::Instant> = None;
     let endpoints = fetch_new_endpoints(client, context, &mut last_fetch).await;
 
@@ -194,6 +195,16 @@ mod tests {
         assert!(update.game.is_none());
         // A fallback to GW 1 would leave a failed entry for this team here
         assert!(update.teams_gws.is_empty());
+    }
+
+    #[tokio::test]
+    async fn failed_fetch_at_startup_gives_no_endpoints() {
+        // Every fetch fails, because this folder does not exist
+        let client = Client::new_local(Some(String::from("does-not-exist"))).unwrap();
+
+        let endpoints = fetch_and_initialize_endpoints(&client, test_context()).await;
+
+        assert!(endpoints.is_none());
     }
 
     #[tokio::test]

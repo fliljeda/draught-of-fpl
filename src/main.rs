@@ -1,4 +1,3 @@
-use std::ops::Deref;
 use std::sync::{Arc, RwLock};
 
 use axum::{
@@ -60,10 +59,19 @@ async fn main() {
 
     let league_id = app_config.league_id;
 
-    let app_context = Arc::new(initializer::initialize_app_context(&client, league_id).await);
-
-    let endpoints =
-        fetcher::fetch_and_initialize_endpoints(&client, app_context.deref().clone()).await;
+    // The first table needs every endpoint once. Until FPL returns all of them, try again every
+    // minute instead of crashing, since nothing restarts the server after a crash.
+    let (app_context, endpoints) = loop {
+        if let Some(context) = initializer::initialize_app_context(&client, league_id).await {
+            let endpoints = fetcher::fetch_and_initialize_endpoints(&client, context.clone()).await;
+            if let Some(endpoints) = endpoints {
+                break (context, endpoints);
+            }
+        }
+        tracing::error!("Could not fetch everything needed at startup, trying again in 60 s");
+        tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+    };
+    let app_context = Arc::new(app_context);
 
     let table = computer::compute_new_league_table(&endpoints);
 
