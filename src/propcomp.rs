@@ -15,7 +15,6 @@ use crate::structs::{
     },
     staticinfo::Element as StaticElement,
     teamgw::{Pick as TeamGwPick, TeamGw},
-    teaminfo::Entry as TeamInfoEntry,
 };
 
 // Gets the display name for a FPL player
@@ -277,7 +276,7 @@ pub fn get_league_scoring(endpoints: &FplEndpoints) -> Scoring {
 
 pub fn get_team_name(endpoints: &FplEndpoints, team_id: u32) -> String {
     let placeholder = String::from("<Team Name Unknown>");
-    match get_team_info_entry(endpoints, team_id) {
+    match endpoints.team_info(team_id) {
         None => {
             tracing::warn!(
                 "Calculating team name: Did not find team with id {} in endpoints",
@@ -291,7 +290,7 @@ pub fn get_team_name(endpoints: &FplEndpoints, team_id: u32) -> String {
 
 pub fn get_team_owner_name(endpoints: &FplEndpoints, team_id: u32) -> String {
     let placeholder = String::from("<Team Owner Unknown>");
-    match get_team_info_entry(endpoints, team_id) {
+    match endpoints.team_info(team_id) {
         None => {
             tracing::warn!(
                 "Calculating team owner name: Did not find team with id {} in endpoints",
@@ -352,13 +351,6 @@ pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> u32 
         .find(|entry| entry.id == team_id)
         .map(|entry| entry.entry_id)
         .unwrap_or(0)
-}
-
-fn get_team_info_entry(endpoints: &FplEndpoints, team_id: u32) -> Option<&TeamInfoEntry> {
-    endpoints
-        .teams_infos
-        .get(&team_id)
-        .map(|val_res| &val_res.entry)
 }
 
 #[cfg(test)]

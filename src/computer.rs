@@ -140,7 +140,7 @@ fn compute_league_entries(endpoints: &FplEndpoints) -> Vec<TableEntry> {
 }
 
 fn get_total_points_before_gw(endpoints: &FplEndpoints, id: u32) -> i32 {
-    let team_info = &(endpoints.teams_infos.get(&id).unwrap().entry);
+    let team_info = endpoints.team_info(id).unwrap();
     team_info.overall_points - team_info.event_points
 }
 
