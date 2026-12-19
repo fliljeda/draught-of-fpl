@@ -13,6 +13,7 @@ use crate::structs::{
     live::{Element as LiveElement, Fixture as LiveFixture, FixtureStat},
     staticinfo::Element as StaticElement,
     teamgw::{Pick as TeamGwPick, TeamGw},
+    teaminfo::Entry as TeamInfoEntry,
 };
 
 pub fn get_player_news(player: &StaticElement) -> Option<String> {
@@ -209,31 +210,29 @@ pub fn get_league_scoring(endpoints: &FplEndpoints) -> Scoring {
 }
 
 pub fn get_team_name(endpoints: &FplEndpoints, team_id: u32) -> String {
-    let placeholder = String::from("<Team Name Unknown>");
-    match endpoints.team_info(team_id) {
-        None => {
-            tracing::warn!(
-                "Calculating team name: Did not find team with id {} in endpoints",
-                team_id
-            );
-            placeholder
-        }
-        Some(entry) => String::from(&entry.name),
-    }
+    read_team_info(endpoints, team_id, "<Team Name Unknown>", |entry| {
+        entry.name.clone()
+    })
 }
 
 pub fn get_team_owner_name(endpoints: &FplEndpoints, team_id: u32) -> String {
-    let placeholder = String::from("<Team Owner Unknown>");
+    read_team_info(endpoints, team_id, "<Team Owner Unknown>", |entry| {
+        format!("{} {}", entry.player_first_name, entry.player_last_name)
+    })
+}
+
+// A value read from a team's info, or the placeholder if the team's info is missing
+fn read_team_info(
+    endpoints: &FplEndpoints,
+    team_id: u32,
+    placeholder: &str,
+    read: impl Fn(&TeamInfoEntry) -> String,
+) -> String {
     match endpoints.team_info(team_id) {
+        Some(entry) => read(entry),
         None => {
-            tracing::warn!(
-                "Calculating team owner name: Did not find team with id {} in endpoints",
-                team_id
-            );
-            placeholder
-        }
-        Some(entry) => {
-            format!("{} {}", entry.player_first_name, entry.player_last_name)
+            tracing::warn!("Did not find team with id {} in endpoints", team_id);
+            String::from(placeholder)
         }
     }
 }
