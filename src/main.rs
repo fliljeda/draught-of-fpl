@@ -136,7 +136,7 @@ async fn get_player(
     Path(id): Path<u32>,
 ) -> Result<String, (StatusCode, String)> {
     match state.endpoints.read() {
-        Ok(ep) => match propcomp::find_static_player(&ep, id) {
+        Ok(ep) => match ep.static_player(id) {
             Some(player) => {
                 let full_name = propcomp::get_player_full_name(player);
                 Ok(format!("Player: {} with id {}\n", full_name, id))

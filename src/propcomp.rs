@@ -362,14 +362,6 @@ pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> u32 
         .unwrap_or(0)
 }
 
-pub fn find_static_player(endpoints: &FplEndpoints, player_id: u32) -> Option<&StaticElement> {
-    endpoints
-        .static_info
-        .elements
-        .iter()
-        .find(|element| element.id == player_id)
-}
-
 pub fn find_live_player(endpoints: &FplEndpoints, player_id: u32) -> Option<&LiveElement> {
     endpoints.live.elements.get(player_id.to_string().as_str())
 }
@@ -402,7 +394,7 @@ mod tests {
         // Removing the first player leaves a gap, as if FPL had removed a player
         endpoints.static_info.elements.remove(0);
 
-        let player = find_static_player(&endpoints, 350).unwrap();
+        let player = endpoints.static_player(350).unwrap();
         assert_eq!(get_player_full_name(player), "Alisson Becker");
     }
 }
