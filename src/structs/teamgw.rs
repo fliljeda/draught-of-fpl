@@ -7,6 +7,13 @@ pub struct TeamGw {
     //pub entry_history: _, //empty {} in all available endpoints
 }
 
+impl TeamGw {
+    // Whether FPL has already subbed the player in
+    pub fn subbed_in(&self, player_id: u32) -> bool {
+        self.subs.iter().any(|sub| sub.element_in == player_id)
+    }
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Pick {
     pub element: u32,
