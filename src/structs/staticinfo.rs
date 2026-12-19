@@ -58,6 +58,13 @@ pub struct Element {
     pub event_points: Option<i32>,
 }
 
+impl Element {
+    // First and last name, such as "Alisson Becker"
+    pub fn full_name(&self) -> String {
+        format!("{} {}", self.first_name, self.second_name)
+    }
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ElementType {
     pub id: Option<u32>,
