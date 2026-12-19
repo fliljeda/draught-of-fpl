@@ -111,11 +111,6 @@ teamCard = {
         this.selectedPlayerId = null;
       }
     },
-    pointSourceRows(player) {
-      return player.point_sources
-        .filter(source => source.points_total !== 0)
-        .sort(this.pointSourceOrder);
-    },
     getShirtUrl(player) {
       if (player.team_pos == "GK") {
         return player.team.gk_shirt_url;
@@ -274,24 +269,6 @@ teamCard = {
               </div>
 
               <player-fixtures :player="player"></player-fixtures>
-
-              <div
-                v-if="player.point_sources.some(source => source.points_total !== 0)"
-                class="player-point-breakdown"
-              >
-                <div
-                  v-for="(source, sourceIndex) in pointSourceRows(player)"
-                  :key="source.fixture + '-' + source.stat + '-' + sourceIndex"
-                  class="player-point-source"
-                >
-                  <span class="point-source-name">{{ source.name }}</span>
-                  <point-source-icon :source="source" class="point-source-detail-icon"></point-source-icon>
-                  <strong class="point-source-points">
-                    {{ source.points_total > 0 ? '+' : '' }}{{ source.points_total }} pts
-                  </strong>
-                </div>
-              </div>
-              <p v-else class="player-details-empty">No point breakdown available yet.</p>
             </div>
           </div>
         </div>
@@ -324,24 +301,6 @@ teamCard = {
                 </div>
 
                 <player-fixtures :player="player"></player-fixtures>
-
-                <div
-                  v-if="player.point_sources.some(source => source.points_total !== 0)"
-                  class="player-point-breakdown"
-                >
-                  <div
-                    v-for="(source, sourceIndex) in pointSourceRows(player)"
-                    :key="source.fixture + '-' + source.stat + '-' + sourceIndex"
-                    class="player-point-source"
-                  >
-                    <span class="point-source-name">{{ source.name }}</span>
-                    <point-source-icon :source="source" class="point-source-detail-icon"></point-source-icon>
-                    <strong class="point-source-points">
-                      {{ source.points_total > 0 ? '+' : '' }}{{ source.points_total }} pts
-                    </strong>
-                  </div>
-                </div>
-                <p v-else class="player-details-empty">No point breakdown available yet.</p>
               </div>
             </div>
         </div>
@@ -477,12 +436,34 @@ app.component('player-fixtures', {
       const home = fixture.is_home ? this.player.team.name : fixture.opponent_name;
       const away = fixture.is_home ? fixture.opponent_name : this.player.team.name;
       return home + ' ' + fixture.home_score + '–' + fixture.away_score + ' ' + away;
+    },
+    pointSources(fixture) {
+      // The player's points from this fixture
+      return this.player.point_sources
+        .filter(source => source.points_total !== 0 && source.fixture === fixture.id)
+        .sort(teamCard.methods.pointSourceOrder);
     }
   },
-  template: `<div v-if="player.fixtures.length" class="player-fixtures">
-    <div v-for="fixture in player.fixtures" :key="fixture.opponent_short_name + fixture.kickoff_time">
-      {{ fixtureLine(fixture) }}
+  template: `<div>
+    <div v-for="fixture in player.fixtures" :key="fixture.id">
+      <div class="player-fixtures">{{ fixtureLine(fixture) }}</div>
+      <div v-if="pointSources(fixture).length" class="player-point-breakdown">
+        <div
+          v-for="(source, sourceIndex) in pointSources(fixture)"
+          :key="source.stat + '-' + sourceIndex"
+          class="player-point-source"
+        >
+          <span class="point-source-name">{{ source.name }}</span>
+          <point-source-icon :source="source" class="point-source-detail-icon"></point-source-icon>
+          <strong class="point-source-points">
+            {{ source.points_total > 0 ? '+' : '' }}{{ source.points_total }} pts
+          </strong>
+        </div>
+      </div>
     </div>
+    <p v-if="!player.point_sources.some(source => source.points_total !== 0)" class="player-details-empty">
+      No point breakdown available yet.
+    </p>
   </div>`
 });
 
