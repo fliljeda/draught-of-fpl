@@ -176,6 +176,9 @@ impl Position {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct TableFixture {
+    // The fixture ID, which the player's point sources refer to
+    pub id: u32,
+
     // The short name of the opposing club (eg. ARS)
     pub opponent_short_name: String,
 
