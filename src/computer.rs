@@ -245,7 +245,7 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
         let fixtures = propcomp::get_player_fixtures(endpoints, static_player, live_player);
         let on_field = propcomp::compute_player_is_on_field(pick, team_entry);
         let pick_number = pick.position;
-        let has_played = propcomp::compute_player_has_played(live_player);
+        let has_played = live_player.stats.minutes > 0;
         let fixtures_finished =
             propcomp::compute_player_fixtures_has_finished(endpoints, live_player);
         let has_upcoming_fixtures =
