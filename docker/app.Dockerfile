@@ -4,12 +4,6 @@ FROM rust:1.92 AS deps
 
 WORKDIR /build
 
-# Install build dependencies (cached separately from builds)
-RUN apt-get update && apt-get install -y \
-    pkg-config \
-    libssl-dev \
-    && rm -rf /var/lib/apt/lists/*
-
 # Stage 2: Builder
 FROM deps AS builder
 
