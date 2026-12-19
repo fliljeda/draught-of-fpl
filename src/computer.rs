@@ -214,8 +214,7 @@ fn compute_h2h_info(endpoints: &FplEndpoints, id: u32) -> Option<H2HInfo> {
 fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
     let mut players = Vec::new();
     let team_entry = endpoints
-        .teams_gws
-        .get(&team_id)
+        .team_gw(team_id)
         .unwrap_or_else(|| panic!("Could not find team GW info from team {}", team_id));
     for pick in team_entry.picks.iter() {
         let player_id = pick.element;

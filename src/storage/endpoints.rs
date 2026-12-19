@@ -125,4 +125,9 @@ impl FplEndpoints {
     pub fn team_info(&self, entry_id: u32) -> Option<&structs::teaminfo::Entry> {
         self.teams_infos.get(&entry_id).map(|info| &info.entry)
     }
+
+    // A league team's picks and subs for the current gameweek
+    pub fn team_gw(&self, entry_id: u32) -> Option<&structs::TeamGw> {
+        self.teams_gws.get(&entry_id)
+    }
 }
