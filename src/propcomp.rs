@@ -87,7 +87,7 @@ pub fn get_player_projected_points(
             }
         }
         if !bonus_accounted_for {
-            points += calculate_bonus_points(fixture, player_id);
+            points += compute_bonus_points(fixture, player_id);
         }
     }
 
@@ -149,7 +149,7 @@ pub fn get_player_point_sources(
 
 // Projects bonus points from BPS. FPL now sends bonus in its live data during matches, so
 // this rarely changes a result, but it is kept on purpose as a fallback in case FPL stops.
-fn calculate_bonus_points(fixture: &LiveFixture, player_id: u32) -> i32 {
+fn compute_bonus_points(fixture: &LiveFixture, player_id: u32) -> i32 {
     let fixture_minutes = fixture.minutes;
     let Some(stat) = fixture.stat("bps") else {
         return 0;

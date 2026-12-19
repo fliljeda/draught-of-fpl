@@ -110,7 +110,7 @@ Base: `https://draft.premierleague.com/api`. Endpoints used: `/game`,
 - **Picks:** `position` 1–11 is the starting XI, 12–15 the bench in priority order.
   `subs` lists auto-subs FPL has already made.
 - **Bonus points** were already in FPL's live data during matches, including a match in
-  progress, in the `2026-10-31-midweek` snapshot. `calculate_bonus_points` projects bonus
+  progress, in the `2026-10-31-midweek` snapshot. `compute_bonus_points` projects bonus
   from BPS only for players with no bonus in `explain`, and it changes no result in either
   committed snapshot. Projected = official points + projected bonus + projected auto-subs.
 - `finished_provisional` is what we treat as "fixture is over".
@@ -146,7 +146,7 @@ Base: `https://draft.premierleague.com/api`. Endpoints used: `/game`,
   fine. Computations written as pure functions over `FplEndpoints` (or smaller inputs)
   are the easiest to test that way.
 - Logic that most needs tests: `compute_play_status` (auto-sub projection),
-  projected-point totals, and `calculate_bonus_points`, which no snapshot exercises yet.
+  projected-point totals, and `compute_bonus_points`, which no snapshot exercises yet.
 - When fixing a bug, add a test that reproduces it first when practical.
 - Tests that hit the real FPL API must be `#[ignore]`.
 
