@@ -206,14 +206,14 @@ pub fn get_league_scoring(endpoints: &FplEndpoints) -> Scoring {
     endpoints.details.league.scoring
 }
 
-pub fn get_team_name(endpoints: &FplEndpoints, team_id: u32) -> String {
-    read_team_info(endpoints, team_id, "<Team Name Unknown>", |entry| {
+pub fn get_team_name(endpoints: &FplEndpoints, entry_id: u32) -> String {
+    read_team_info(endpoints, entry_id, "<Team Name Unknown>", |entry| {
         entry.name.clone()
     })
 }
 
-pub fn get_team_owner_name(endpoints: &FplEndpoints, team_id: u32) -> String {
-    read_team_info(endpoints, team_id, "<Team Owner Unknown>", |entry| {
+pub fn get_team_owner_name(endpoints: &FplEndpoints, entry_id: u32) -> String {
+    read_team_info(endpoints, entry_id, "<Team Owner Unknown>", |entry| {
         format!("{} {}", entry.player_first_name, entry.player_last_name)
     })
 }
@@ -221,34 +221,34 @@ pub fn get_team_owner_name(endpoints: &FplEndpoints, team_id: u32) -> String {
 // A value read from a team's info, or the placeholder if the team's info is missing
 fn read_team_info(
     endpoints: &FplEndpoints,
-    team_id: u32,
+    entry_id: u32,
     placeholder: &str,
     read: impl Fn(&TeamInfoEntry) -> String,
 ) -> String {
-    match endpoints.team_info(team_id) {
+    match endpoints.team_info(entry_id) {
         Some(entry) => read(entry),
         None => {
-            tracing::warn!("Did not find team with id {} in endpoints", team_id);
+            tracing::warn!("Did not find team with id {} in endpoints", entry_id);
             String::from(placeholder)
         }
     }
 }
 
 // None if the team has no H2H match this gameweek, for example in a classic league
-pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> Option<u32> {
+pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, entry_id: u32) -> Option<u32> {
     let current_gw = endpoints
         .current_gw()
         .expect("Current event (gw) not present in endpoints when computing properties");
 
-    // The h2hmatch structure uses entry_id as the team identifier
-    let team_id = get_league_entry_id(endpoints, team_id)?;
+    // H2H matches identify teams by league entry id
+    let league_entry_id = get_league_entry_id(endpoints, entry_id)?;
     let opponent = endpoints
         .details
         .matches
         .as_ref()?
         .iter()
         .filter(|league_match| league_match.event == current_gw)
-        .find_map(|league_match| league_match.opponent(team_id))?;
+        .find_map(|league_match| league_match.opponent(league_entry_id))?;
     get_entry_id(endpoints, opponent)
 }
 
