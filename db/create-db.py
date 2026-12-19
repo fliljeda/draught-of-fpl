@@ -3,26 +3,11 @@
 import argparse
 import json
 import os
-import shutil
 import sys
 from pathlib import Path
 from urllib.parse import urlparse, urljoin
 
 import requests
-
-
-def check_prerequisites():
-    """Check if required commands are available."""
-    required_commands = ["jq", "curl"]
-    missing = []
-    
-    for cmd in required_commands:
-        if shutil.which(cmd) is None:
-            missing.append(cmd)
-    
-    if missing:
-        print(f"Missing required commands: {', '.join(missing)}")
-        sys.exit(1)
 
 
 def path_curl(url, base_path=""):
@@ -85,21 +70,12 @@ def main():
         help="Base path for storing fetched data (default: current directory)"
     )
     parser.add_argument(
-        "--skip-prerequisites",
-        action="store_true",
-        help="Skip checking for jq and curl prerequisites"
-    )
-    parser.add_argument(
         "--all-gws",
         action="store_true",
         help="Fetch all gameweeks up to current"
     )
     
     args = parser.parse_args()
-    
-    # Check prerequisites
-    if not args.skip_prerequisites:
-        check_prerequisites()
     
     league_code = args.league_code
     base_path = args.base_path
