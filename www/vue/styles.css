@@ -397,3 +397,18 @@ body {
   }
 
 }
+
+.fixture-tag {
+  margin-left: auto;
+  padding-left: 0.5rem;
+  align-self: center;
+  font-size: 0.78rem;
+  opacity: 0.6;
+  white-space: nowrap;
+}
+
+.player-fixtures {
+  padding: 0.3rem 0;
+  font-size: 0.85rem;
+  border-bottom: 1px solid rgba(82, 81, 81, 0.16);
+}
