@@ -144,7 +144,7 @@ pub fn get_player_fixtures(
     let mut fixtures: Vec<TableFixture> = get_player_current_fixtures(endpoints, live_player)
         .into_iter()
         .filter_map(|fixture| {
-            let is_home = fixture.team_h == Some(static_player.team);
+            let is_home = fixture.is_home(static_player.team);
             let opponent_id = if is_home {
                 fixture.team_a?
             } else {

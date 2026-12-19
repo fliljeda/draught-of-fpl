@@ -68,6 +68,13 @@ pub struct Fixture {
     pub team_h: Option<u32>,
 }
 
+impl Fixture {
+    // Whether the club plays this fixture at home
+    pub fn is_home(&self, club_id: u32) -> bool {
+        self.team_h == Some(club_id)
+    }
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct FixtureStats {
     pub s: String,           //type of stat (eg. red_cards, saves, bps, bonus)
