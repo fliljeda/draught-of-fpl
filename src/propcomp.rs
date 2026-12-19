@@ -36,10 +36,6 @@ pub fn compute_player_is_on_field(pick: &TeamGwPick, team_gw: &TeamGw) -> bool {
     (selected_on_field && !substituted_out) || substituted_in
 }
 
-pub fn compute_player_has_played(player: &LiveElement) -> bool {
-    player.stats.minutes > 0
-}
-
 pub fn compute_player_fixtures_has_finished(
     endpoints: &FplEndpoints,
     player: &LiveElement,
