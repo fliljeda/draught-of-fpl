@@ -238,26 +238,22 @@ pub fn get_team_owner_name(endpoints: &FplEndpoints, team_id: u32) -> String {
     }
 }
 
-// Returns 0 if ID does not exist or if not H2H league.
-pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> u32 {
+// None if the team has no H2H match this gameweek, for example in a classic league
+pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> Option<u32> {
     let current_gw = endpoints
         .current_gw()
         .expect("Current event (gw) not present in endpoints when computing properties");
 
     // The h2hmatch structure uses entry_id as the team identifier
-    let Some(team_id) = get_team_id_from_entry_id(endpoints, team_id) else {
-        return 0;
-    };
-    if let Some(league_matches) = &endpoints.details.matches {
-        let opponent = league_matches
-            .iter()
-            .filter(|league_match| league_match.event == current_gw)
-            .find_map(|league_match| league_match.opponent(team_id));
-        if let Some(opponent) = opponent {
-            return get_entry_id_from_team_id(endpoints, opponent).unwrap_or(0);
-        }
-    }
-    0
+    let team_id = get_team_id_from_entry_id(endpoints, team_id)?;
+    let opponent = endpoints
+        .details
+        .matches
+        .as_ref()?
+        .iter()
+        .filter(|league_match| league_match.event == current_gw)
+        .find_map(|league_match| league_match.opponent(team_id))?;
+    get_entry_id_from_team_id(endpoints, opponent)
 }
 
 // None if the entry id is not in the league
