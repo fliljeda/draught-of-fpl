@@ -3,7 +3,8 @@ use std::collections::HashMap;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Live {
-    pub elements: HashMap<String, Element>,
+    // Keyed by player id. JSON object keys are strings, and serde reads them as numbers.
+    pub elements: HashMap<u32, Element>,
     pub fixtures: Vec<Fixture>,
 }
 
