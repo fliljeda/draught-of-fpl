@@ -334,10 +334,7 @@ pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> u32 {
 // Returns 0 if ID does not exist.
 pub fn get_team_id_from_entry_id(endpoints: &FplEndpoints, entry_id: u32) -> u32 {
     endpoints
-        .details
-        .league_entries
-        .iter()
-        .find(|entry| entry.entry_id == entry_id)
+        .league_entry(entry_id)
         .map(|entry| entry.id)
         .unwrap_or(0)
 }
