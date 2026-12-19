@@ -564,7 +564,7 @@ mod tests {
     #[tokio::test]
     async fn player_missing_from_live_data_is_left_out_of_their_team() {
         let mut endpoints = load_endpoints("2026-10-31-gw8-finished-gw").await;
-        endpoints.live.elements.remove("350");
+        endpoints.live.elements.remove(&350);
 
         let table = compute_new_league_table(&endpoints);
 
