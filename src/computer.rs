@@ -133,7 +133,7 @@ fn build_league_entries(endpoints: &FplEndpoints) -> Vec<TableEntry> {
         .details
         .league_entries
         .iter()
-        .map(|entry| compute_league_entry(endpoints, entry.entry_id))
+        .map(|entry| build_league_entry(endpoints, entry.entry_id))
         .collect();
 
     entries
@@ -144,7 +144,7 @@ fn compute_total_points_before_gw(endpoints: &FplEndpoints, entry_id: u32) -> i3
     team_info.overall_points - team_info.event_points
 }
 
-fn compute_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
+fn build_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
     let team_code = entry_id;
     let players = extract_players(endpoints, entry_id);
 
