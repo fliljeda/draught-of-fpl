@@ -90,23 +90,19 @@ pub fn compute_player_has_upcoming_fixtures(
 
 // None if the player's club is missing from bootstrap-static
 pub fn compute_player_team(endpoints: &FplEndpoints, player: &StaticElement) -> Option<TableTeam> {
-    let team = endpoints
-        .static_info
-        .teams
-        .iter()
-        .find(|team| player.team == team.id)?;
+    let club = endpoints.club(player.team)?;
     Some(TableTeam {
-        id: team.id,
-        name: String::from(&team.name),
-        short_name: String::from(&team.short_name),
-        code: team.code,
+        id: club.id,
+        name: String::from(&club.name),
+        short_name: String::from(&club.short_name),
+        code: club.code,
         shirt_url: format!(
             "https://draft.premierleague.com/dist/img/shirts/standard/shirt_{}-36.png",
-            team.code
+            club.code
         ),
         gk_shirt_url: format!(
             "https://draft.premierleague.com/dist/img/shirts/standard/shirt_{}_1-36.png",
-            team.code
+            club.code
         ),
     })
 }
@@ -155,11 +151,7 @@ pub fn get_player_fixtures(
             } else {
                 fixture.team_h?
             };
-            let opponent = endpoints
-                .static_info
-                .teams
-                .iter()
-                .find(|team| team.id == opponent_id)?;
+            let opponent = endpoints.club(opponent_id)?;
             Some(TableFixture {
                 id: fixture.id,
                 opponent_short_name: String::from(&opponent.short_name),
