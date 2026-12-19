@@ -171,6 +171,5 @@ Base: `https://draft.premierleague.com/api`. Endpoints used: `/game`,
 
 ## Planned work
 
-Planned work and known bugs are tracked as GitHub issues, not in this file. Ask
-which issue to work on, and name the branch after it.
-Drafts not yet on GitHub may sit in the gitignored `issues/` folder.
+Planned work is agreed with the owner in conversation, not kept in files. Ask what to
+work on next.
