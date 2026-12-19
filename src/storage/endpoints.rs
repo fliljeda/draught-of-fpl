@@ -107,4 +107,9 @@ impl FplEndpoints {
             .iter()
             .find(|player| player.id == player_id)
     }
+
+    // A player's live data for the current gameweek
+    pub fn live_player(&self, player_id: u32) -> Option<&structs::live::Element> {
+        self.live.elements.get(&player_id.to_string())
+    }
 }

@@ -362,10 +362,6 @@ pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> u32 
         .unwrap_or(0)
 }
 
-pub fn find_live_player(endpoints: &FplEndpoints, player_id: u32) -> Option<&LiveElement> {
-    endpoints.live.elements.get(player_id.to_string().as_str())
-}
-
 fn get_team_info_entry(endpoints: &FplEndpoints, team_id: u32) -> Option<&TeamInfoEntry> {
     endpoints
         .teams_infos

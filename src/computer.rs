@@ -229,7 +229,7 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
             );
             continue;
         };
-        let Some(live_player) = propcomp::find_live_player(endpoints, player_id) else {
+        let Some(live_player) = endpoints.live_player(player_id) else {
             tracing::warn!(
                 "Player {} is not in the live data, leaving them out",
                 player_id
