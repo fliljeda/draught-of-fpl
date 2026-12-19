@@ -183,17 +183,7 @@ fn compute_league_entry(endpoints: &FplEndpoints, id: u32) -> TableEntry {
 fn compute_h2h_info(endpoints: &FplEndpoints, id: u32) -> Option<H2HInfo> {
     let team_id = propcomp::get_team_id_from_entry_id(endpoints, id);
 
-    let team_standings = match endpoints
-        .details
-        .standings
-        .iter()
-        .find(|entry| entry.league_entry == team_id)
-    {
-        None => {
-            return None;
-        }
-        Some(standings) => standings,
-    };
+    let team_standings = endpoints.standings(team_id)?;
 
     let points: i32 = team_standings.total;
     let matches_drawn: u32 = team_standings.matches_drawn.unwrap_or(0);
