@@ -161,6 +161,7 @@ pub fn get_player_fixtures(
                 .iter()
                 .find(|team| team.id == opponent_id)?;
             Some(TableFixture {
+                id: fixture.id,
                 opponent_short_name: String::from(&opponent.short_name),
                 opponent_name: String::from(&opponent.name),
                 is_home,
