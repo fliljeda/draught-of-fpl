@@ -112,4 +112,12 @@ impl FplEndpoints {
     pub fn live_player(&self, player_id: u32) -> Option<&structs::live::Element> {
         self.live.elements.get(&player_id.to_string())
     }
+
+    // A Premier League club from bootstrap-static
+    pub fn club(&self, club_id: u32) -> Option<&structs::staticinfo::Team> {
+        self.static_info
+            .teams
+            .iter()
+            .find(|club| club.id == club_id)
+    }
 }
