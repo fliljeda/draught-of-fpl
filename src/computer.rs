@@ -222,7 +222,7 @@ fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
 
         // Look the player up once, then read every value from these. A player missing from the
         // data is left out of the table, so one stale response doesn't stop the whole table.
-        let Some(static_player) = propcomp::find_static_player(endpoints, player_id) else {
+        let Some(static_player) = endpoints.static_player(player_id) else {
             tracing::warn!(
                 "Player {} is not in bootstrap-static, leaving them out",
                 player_id

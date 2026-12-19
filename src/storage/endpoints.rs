@@ -97,3 +97,14 @@ impl FplEndpoints {
         }
     }
 }
+
+// Lookups by id. Each returns None when the id is not in the data.
+impl FplEndpoints {
+    // A player from bootstrap-static
+    pub fn static_player(&self, player_id: u32) -> Option<&structs::staticinfo::Element> {
+        self.static_info
+            .elements
+            .iter()
+            .find(|player| player.id == player_id)
+    }
+}
