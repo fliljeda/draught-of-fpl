@@ -158,7 +158,7 @@ fn compute_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
         .sum();
 
     let gw_projected_points = compute_projected_points(&players);
-    let projected_points_explanation = calculate_projected_point_explanation(&players);
+    let projected_points_explanation = compute_projected_point_explanation(&players);
 
     let total_points_before_gw = get_total_points_before_gw(endpoints, entry_id);
     let total_points = total_points_before_gw + gw_points;
@@ -296,9 +296,7 @@ fn compute_projected_points(players: &[TablePlayer]) -> i32 {
         .sum()
 }
 
-fn calculate_projected_point_explanation(
-    players: &[TablePlayer],
-) -> Vec<ProjectedPointsExplanation> {
+fn compute_projected_point_explanation(players: &[TablePlayer]) -> Vec<ProjectedPointsExplanation> {
     let mut explanations: Vec<ProjectedPointsExplanation> = Vec::new();
     players
         .iter()
