@@ -90,11 +90,17 @@ pub async fn fetch_new_endpoints(
     static_info_last_fetch: &mut Option<time::Instant>,
 ) -> FplEndpointsUpdate {
     let league_code = context.league_id;
-    let teams = context.team_ids;
 
     let game = fetch_with_retries("Game", || client.get_game());
     let details = fetch_with_retries("Details", || client.get_league_details(league_code));
     let (game, details): (Option<Game>, Option<Details>) = join!(game, details);
+
+    // Fetch data for the league's teams as they are now, so a team that joins mid-season is
+    // included. If the details could not be fetched, use the teams from startup.
+    let teams: Vec<u32> = match &details {
+        Some(details) => details.league_entries.iter().map(|e| e.entry_id).collect(),
+        None => context.team_ids,
+    };
 
     // Without the current GW we don't know which live data and picks to fetch. Skipping them
     // keeps the ones we already have.
@@ -205,6 +211,24 @@ mod tests {
         let endpoints = fetch_and_initialize_endpoints(&client, test_context()).await;
 
         assert!(endpoints.is_none());
+    }
+
+    #[tokio::test]
+    async fn teams_are_taken_from_the_latest_league_details() {
+        let api = format!(
+            "{}/tests/snapshots/2026-10-31-gw8-finished-gw/api",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let client = Client::new_local(Some(api)).unwrap();
+        // As if the league had no teams at startup
+        let mut context = test_context();
+        context.team_ids = vec![];
+
+        let update = fetch_new_endpoints(&client, context, &mut None).await;
+
+        // The league details in the snapshot have 6 teams
+        assert_eq!(update.teams_gws.len(), 6);
+        assert_eq!(update.teams_infos.len(), 6);
     }
 
     #[tokio::test]
