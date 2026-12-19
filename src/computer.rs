@@ -139,17 +139,17 @@ fn compute_league_entries(endpoints: &FplEndpoints) -> Vec<TableEntry> {
     entries
 }
 
-fn get_total_points_before_gw(endpoints: &FplEndpoints, id: u32) -> i32 {
-    let team_info = endpoints.team_info(id).unwrap();
+fn get_total_points_before_gw(endpoints: &FplEndpoints, entry_id: u32) -> i32 {
+    let team_info = endpoints.team_info(entry_id).unwrap();
     team_info.overall_points - team_info.event_points
 }
 
-fn compute_league_entry(endpoints: &FplEndpoints, id: u32) -> TableEntry {
-    let team_code = id;
-    let players = extract_players(endpoints, id);
+fn compute_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
+    let team_code = entry_id;
+    let players = extract_players(endpoints, entry_id);
 
-    let owner_name = propcomp::get_team_owner_name(endpoints, id);
-    let team_name = propcomp::get_team_name(endpoints, id);
+    let owner_name = propcomp::get_team_owner_name(endpoints, entry_id);
+    let team_name = propcomp::get_team_name(endpoints, entry_id);
 
     let gw_points = players
         .iter()
@@ -160,11 +160,11 @@ fn compute_league_entry(endpoints: &FplEndpoints, id: u32) -> TableEntry {
     let gw_projected_points = calculate_projected_points(&players);
     let projected_points_explanation = calculate_projected_point_explanation(&players);
 
-    let total_points_before_gw = get_total_points_before_gw(endpoints, id);
+    let total_points_before_gw = get_total_points_before_gw(endpoints, entry_id);
     let total_points = total_points_before_gw + gw_points;
     let total_projected_points = total_points_before_gw + gw_projected_points;
 
-    let h2h_info = compute_h2h_info(endpoints, id);
+    let h2h_info = compute_h2h_info(endpoints, entry_id);
 
     TableEntry {
         team_code,
@@ -180,10 +180,10 @@ fn compute_league_entry(endpoints: &FplEndpoints, id: u32) -> TableEntry {
     }
 }
 
-fn compute_h2h_info(endpoints: &FplEndpoints, id: u32) -> Option<H2HInfo> {
-    let team_id = propcomp::get_league_entry_id(endpoints, id)?;
+fn compute_h2h_info(endpoints: &FplEndpoints, entry_id: u32) -> Option<H2HInfo> {
+    let league_entry_id = propcomp::get_league_entry_id(endpoints, entry_id)?;
 
-    let team_standings = endpoints.standings(team_id)?;
+    let team_standings = endpoints.standings(league_entry_id)?;
 
     let points: i32 = team_standings.total;
     let matches_drawn: u32 = team_standings.matches_drawn.unwrap_or(0);
@@ -191,7 +191,8 @@ fn compute_h2h_info(endpoints: &FplEndpoints, id: u32) -> Option<H2HInfo> {
     let matches_won: u32 = team_standings.matches_won.unwrap_or(0);
     let matches_played: u32 = matches_won + matches_drawn + matches_lost;
     // The frontend expects 0 when there is no opponent
-    let current_opponent: u32 = propcomp::get_current_h2h_opponent(endpoints, id).unwrap_or(0);
+    let current_opponent: u32 =
+        propcomp::get_current_h2h_opponent(endpoints, entry_id).unwrap_or(0);
     Some(H2HInfo {
         points,
         matches_won,
@@ -202,11 +203,11 @@ fn compute_h2h_info(endpoints: &FplEndpoints, id: u32) -> Option<H2HInfo> {
     })
 }
 
-fn extract_players(endpoints: &FplEndpoints, team_id: u32) -> Vec<TablePlayer> {
+fn extract_players(endpoints: &FplEndpoints, entry_id: u32) -> Vec<TablePlayer> {
     let mut players = Vec::new();
     let team_entry = endpoints
-        .team_gw(team_id)
-        .unwrap_or_else(|| panic!("Could not find team GW info from team {}", team_id));
+        .team_gw(entry_id)
+        .unwrap_or_else(|| panic!("Could not find team GW info from team {}", entry_id));
     for pick in team_entry.picks.iter() {
         let player_id = pick.element;
 
