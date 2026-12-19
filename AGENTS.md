@@ -103,8 +103,8 @@ Base: `https://draft.premierleague.com/api`. Endpoints used: `/game`,
 
 - **Two ids per league team.** `league_entries[].entry_id` is used for `/entry/...`
   URLs and as `team_code` in our table; `league_entries[].id` is used in
-  `standings` and H2H `matches`. Convert with `propcomp::get_team_id_from_entry_id` /
-  `get_entry_id_from_team_id`.
+  `standings` and H2H `matches`. Convert with `propcomp::get_league_entry_id` /
+  `get_entry_id`.
 - **`live.elements[id].explain`** is `Vec<[points_vec, fixture_id]>` — index 0 is the
   list of point sources, index 1 is the fixture id (read into the `Explain` tuple struct).
 - **Picks:** `position` 1–11 is the starting XI, 12–15 the bench in priority order.

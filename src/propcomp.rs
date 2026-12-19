@@ -241,7 +241,7 @@ pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> Optio
         .expect("Current event (gw) not present in endpoints when computing properties");
 
     // The h2hmatch structure uses entry_id as the team identifier
-    let team_id = get_team_id_from_entry_id(endpoints, team_id)?;
+    let team_id = get_league_entry_id(endpoints, team_id)?;
     let opponent = endpoints
         .details
         .matches
@@ -249,18 +249,18 @@ pub fn get_current_h2h_opponent(endpoints: &FplEndpoints, team_id: u32) -> Optio
         .iter()
         .filter(|league_match| league_match.event == current_gw)
         .find_map(|league_match| league_match.opponent(team_id))?;
-    get_entry_id_from_team_id(endpoints, opponent)
+    get_entry_id(endpoints, opponent)
 }
 
 // None if the entry id is not in the league
-pub fn get_team_id_from_entry_id(endpoints: &FplEndpoints, entry_id: u32) -> Option<u32> {
+pub fn get_league_entry_id(endpoints: &FplEndpoints, entry_id: u32) -> Option<u32> {
     endpoints.league_entry(entry_id).map(|entry| entry.id)
 }
 
 // None if the league entry id is not in the league
-pub fn get_entry_id_from_team_id(endpoints: &FplEndpoints, team_id: u32) -> Option<u32> {
+pub fn get_entry_id(endpoints: &FplEndpoints, league_entry_id: u32) -> Option<u32> {
     endpoints
-        .league_entry_by_id(team_id)
+        .league_entry_by_id(league_entry_id)
         .map(|entry| entry.entry_id)
 }
 
