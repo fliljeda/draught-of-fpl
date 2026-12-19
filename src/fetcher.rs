@@ -14,9 +14,9 @@ pub async fn endpoint_cache_fetcher(
     client: Client,
     endpoints_lock: Arc<RwLock<Arc<FplEndpoints>>>,
     context: Arc<crate::AppContext>,
+    mut static_info_last_fetch: Option<time::Instant>,
 ) {
     let client = Arc::new(client);
-    let mut static_info_last_fetch: Option<time::Instant> = None;
     loop {
         let app_context = context.deref().clone();
         let fetch_sleep_duration = app_context.fetch_sleep_duration;
@@ -77,9 +77,9 @@ fn handle_error_into_option<T>(res: Result<T, ClientError>) -> Option<T> {
 pub async fn fetch_and_initialize_endpoints(
     client: &Client,
     context: crate::AppContext,
+    static_info_last_fetch: &mut Option<time::Instant>,
 ) -> Option<FplEndpoints> {
-    let mut last_fetch: Option<time::Instant> = None;
-    let endpoints = fetch_new_endpoints(client, context, &mut last_fetch).await;
+    let endpoints = fetch_new_endpoints(client, context, static_info_last_fetch).await;
 
     FplEndpoints::initialize_from_update(endpoints)
 }
@@ -208,7 +208,7 @@ mod tests {
         // Every fetch fails, because this folder does not exist
         let client = Client::new_local(Some(String::from("does-not-exist"))).unwrap();
 
-        let endpoints = fetch_and_initialize_endpoints(&client, test_context()).await;
+        let endpoints = fetch_and_initialize_endpoints(&client, test_context(), &mut None).await;
 
         assert!(endpoints.is_none());
     }

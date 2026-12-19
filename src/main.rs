@@ -61,9 +61,16 @@ async fn main() {
 
     // The first table needs every endpoint once. Until FPL returns all of them, try again every
     // minute instead of crashing, since nothing restarts the server after a crash.
+    // Shared with the fetcher, so it doesn't fetch bootstrap-static again right after startup
+    let mut static_info_last_fetch = None;
     let (app_context, endpoints) = loop {
         if let Some(context) = initializer::initialize_app_context(&client, league_id).await {
-            let endpoints = fetcher::fetch_and_initialize_endpoints(&client, context.clone()).await;
+            let endpoints = fetcher::fetch_and_initialize_endpoints(
+                &client,
+                context.clone(),
+                &mut static_info_last_fetch,
+            )
+            .await;
             if let Some(endpoints) = endpoints {
                 break (context, endpoints);
             }
@@ -91,6 +98,7 @@ async fn main() {
         client,
         endpoints_fetch_clone,
         app_context,
+        static_info_last_fetch,
     ));
     tokio::spawn(computer::league_table_computer(
         table_compute_clone,
