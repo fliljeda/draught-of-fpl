@@ -190,7 +190,8 @@ fn compute_h2h_info(endpoints: &FplEndpoints, id: u32) -> Option<H2HInfo> {
     let matches_lost: u32 = team_standings.matches_lost.unwrap_or(0);
     let matches_won: u32 = team_standings.matches_won.unwrap_or(0);
     let matches_played: u32 = matches_won + matches_drawn + matches_lost;
-    let current_opponent: u32 = propcomp::get_current_h2h_opponent(endpoints, id);
+    // The frontend expects 0 when there is no opponent
+    let current_opponent: u32 = propcomp::get_current_h2h_opponent(endpoints, id).unwrap_or(0);
     Some(H2HInfo {
         points,
         matches_won,
