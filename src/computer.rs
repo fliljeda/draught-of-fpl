@@ -67,7 +67,7 @@ async fn update_league_table(
 }
 
 pub fn build_league_table(endpoints: &FplEndpoints) -> LeagueTable {
-    let mut entries = compute_league_entries(endpoints);
+    let mut entries = build_league_entries(endpoints);
     entries.sort_by_key(|x| std::cmp::Reverse(x.total_points));
 
     let matches = compute_all_league_matches(endpoints);
@@ -128,7 +128,7 @@ fn compute_table_league_match(league_match: &crate::structs::details::H2HMatch) 
     }
 }
 
-fn compute_league_entries(endpoints: &FplEndpoints) -> Vec<TableEntry> {
+fn build_league_entries(endpoints: &FplEndpoints) -> Vec<TableEntry> {
     let entries: Vec<TableEntry> = endpoints
         .details
         .league_entries
