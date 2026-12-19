@@ -106,12 +106,12 @@ fn build_gw_league_matches(gw: u32, endpoints: &FplEndpoints) -> Vec<TableH2HMat
         Option::Some(league_matches) => league_matches
             .iter()
             .filter(|league_match| league_match.event == gw)
-            .map(compute_table_league_match)
+            .map(build_league_match)
             .collect(),
     }
 }
 
-fn compute_table_league_match(league_match: &crate::structs::details::H2HMatch) -> TableH2HMatch {
+fn build_league_match(league_match: &crate::structs::details::H2HMatch) -> TableH2HMatch {
     let gw = league_match.event;
     let league_entry_1 = league_match.league_entry_1;
     let league_entry_2 = league_match.league_entry_2;
