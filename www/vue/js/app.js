@@ -131,45 +131,6 @@ teamCard = {
       // The player a lineup row shows: the substitute when the starter is subbed off
       return player.play_status.type == 'subbed_off' ? this.getSubbedWith(player) : player;
     },
-    fixtureTag(player) {
-      // The next fixture that is not over, or the last one, eg. "ARS (H) 2d", plus "+1" in a
-      // double gameweek
-      const fixtures = player.fixtures;
-      if (!fixtures.length) {
-        return '';
-      }
-      const fixture = fixtures.find(f => !f.finished) || fixtures[fixtures.length - 1];
-      let tag = fixture.opponent_short_name + ' (' + (fixture.is_home ? 'H' : 'A') + ')';
-      const time = this.fixtureTagTime(fixture);
-      if (time) {
-        tag += ' ' + time;
-      }
-      if (fixtures.length > 1) {
-        tag += ' +' + (fixtures.length - 1);
-      }
-      return tag;
-    },
-    fixtureTagTime(fixture) {
-      // "FT" when the fixture is over, the time until kickoff before it starts (2d, 13h, 36m),
-      // and nothing while it is in progress
-      if (fixture.finished) {
-        return 'FT';
-      }
-      if (fixture.started || !fixture.kickoff_time) {
-        return '';
-      }
-      const minutes = Math.floor((new Date(fixture.kickoff_time) - Date.now()) / 60000);
-      if (minutes < 0) {
-        return '';
-      }
-      if (minutes >= 24 * 60) {
-        return Math.floor(minutes / (24 * 60)) + 'd';
-      }
-      if (minutes >= 60) {
-        return Math.floor(minutes / 60) + 'h';
-      }
-      return minutes + 'm';
-    },
     getPlayerPointsString(player) {
       // Returns points on the format:
       // <points> -- if player has no projected bonus points
@@ -300,7 +261,7 @@ teamCard = {
                 </div>
               </div>
 
-              <span v-if="fixtureTag(rowPlayer(player))" class="fixture-tag">{{ fixtureTag(rowPlayer(player)) }}</span>
+              <fixture-tag :player="rowPlayer(player)"></fixture-tag>
             </div>
 
             <div v-if="selectedPlayerId === player.id" class="inline-player-details" @click.stop>
@@ -350,7 +311,7 @@ teamCard = {
                 <span class="bench-player-name">{{ player.display_name }}</span>
                 <span class="dot" :class="getPointsStatusColorClass(player)">{{ getPlayerPointsString(player) }}</span>
                 <player-source-icons :player="player"></player-source-icons>
-                <span v-if="fixtureTag(player)" class="fixture-tag">{{ fixtureTag(player) }}</span>
+                <fixture-tag :player="player"></fixture-tag>
               </button>
 
               <div v-if="selectedPlayerId === player.id" class="inline-player-details bench-player-details">
@@ -447,6 +408,50 @@ app.component('player-source-icons', {
     <point-source-icon v-for="(source, index) in sources"
       :key="source.fixture + '-' + source.stat + '-' + index"
       :source="source"></point-source-icon>
+  </span>`
+});
+
+app.component('fixture-tag', {
+  // The next fixture that is not over, or the last one: "EVE (H)" and a status pill with LIVE,
+  // the time until kickoff (2d, 13h, 36m) or FT, plus "+1" in a double gameweek
+  props: { player: Object },
+  computed: {
+    fixture() {
+      const fixtures = this.player.fixtures;
+      return fixtures.find(f => !f.finished) || fixtures[fixtures.length - 1];
+    },
+    status() {
+      if (this.fixture.finished) {
+        return { text: 'FT', class: 'fixture-status-finished' };
+      }
+      if (this.fixture.started) {
+        return { text: 'LIVE', class: 'fixture-status-live' };
+      }
+      return { text: this.timeUntilKickoff(), class: 'fixture-status-upcoming' };
+    }
+  },
+  methods: {
+    timeUntilKickoff() {
+      if (!this.fixture.kickoff_time) {
+        return '';
+      }
+      const minutes = Math.floor((new Date(this.fixture.kickoff_time) - Date.now()) / 60000);
+      if (minutes < 0) {
+        return '';
+      }
+      if (minutes >= 24 * 60) {
+        return Math.floor(minutes / (24 * 60)) + 'd';
+      }
+      if (minutes >= 60) {
+        return Math.floor(minutes / 60) + 'h';
+      }
+      return minutes + 'm';
+    }
+  },
+  template: `<span v-if="fixture" class="fixture-tag">
+    <span class="fixture-opponent">{{ fixture.opponent_short_name }} ({{ fixture.is_home ? 'H' : 'A' }})</span>
+    <span v-if="status.text" class="fixture-status" :class="status.class">{{ status.text }}</span>
+    <span v-if="player.fixtures.length > 1" class="fixture-opponent">+{{ player.fixtures.length - 1 }}</span>
   </span>`
 });
 
