@@ -70,7 +70,7 @@ pub fn build_league_table(endpoints: &FplEndpoints) -> LeagueTable {
     let mut entries = build_league_entries(endpoints);
     entries.sort_by_key(|x| std::cmp::Reverse(x.total_points));
 
-    let matches = compute_all_league_matches(endpoints);
+    let matches = build_league_matches(endpoints);
     LeagueTable {
         entries,
         code: propcomp::get_league_id(endpoints),
@@ -80,9 +80,7 @@ pub fn build_league_table(endpoints: &FplEndpoints) -> LeagueTable {
     }
 }
 
-fn compute_all_league_matches(
-    endpoints: &FplEndpoints,
-) -> Option<HashMap<u32, Vec<TableH2HMatch>>> {
+fn build_league_matches(endpoints: &FplEndpoints) -> Option<HashMap<u32, Vec<TableH2HMatch>>> {
     match endpoints.details.league.scoring {
         Scoring::Classic => None,
         Scoring::H2H => {
