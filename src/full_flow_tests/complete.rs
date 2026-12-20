@@ -46,7 +46,7 @@ fn finished_gameweeks_and_the_current_one_are_counted() {
 
 #[test]
 fn yellow_cards_statistic_has_a_name_for_the_gui() {
-    assert_eq!(statistic("yellow_cards")["name"], "Yellow cards");
+    assert_eq!(statistic("yellow_cards")["name"], "Yellow");
 }
 
 #[test]

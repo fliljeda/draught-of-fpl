@@ -495,7 +495,18 @@ app.component('team-card', teamCard)
 // One statistic: every team ranked by its value. Teams with the same value share a rank.
 app.component('statistic-card', {
   props: { statistic: Object, gameweeks: Array },
+  data() {
+    return {
+      // Collapsed shows only the leaders. Teams sharing first place are all shown.
+      expanded: false
+    }
+  },
   computed: {
+    // The teams are sorted, so the leaders come first and keep their index
+    shownTeams() {
+      if (this.expanded) return this.statistic.teams;
+      return this.statistic.teams.filter((team, index) => this.rank(index) === 1);
+    },
     // In the source shape point-source-icon expects. Most statistic ids are FPL's stat names,
     // which point-source-icon has icons for.
     iconSources() {
@@ -518,12 +529,15 @@ app.component('statistic-card', {
     }
   },
   template: `<div class="statistic-card">
-    <div class="statistic-header">
+    <button type="button" class="statistic-header" :aria-expanded="expanded" @click="expanded = !expanded">
       <point-source-icon v-for="source in iconSources" :key="source.stat" :source="source"></point-source-icon>
       <span class="statistic-name">{{ statistic.name }}</span>
       <span class="statistic-gameweeks">{{ gameweekLabel }}</span>
-    </div>
-    <div v-for="(team, index) in statistic.teams" :key="team.team_code" class="statistic-row">
+      <svg aria-hidden="true" viewBox="0 0 12 12" fill="none" focusable="false">
+        <path d="m4.5 3 3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <div v-for="(team, index) in shownTeams" :key="team.team_code" class="statistic-row">
       <span class="statistic-rank">{{ rank(index) }}</span>
       <span class="statistic-team">{{ team.team_name }}</span>
       <span class="statistic-value">{{ team.value }}</span>
