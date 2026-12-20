@@ -29,20 +29,20 @@ enum Players {
 const PLAYER_STATISTICS: [PlayerStatistic; 4] = [
     PlayerStatistic {
         id: "yellow_cards",
-        name: "Yellow cards",
+        name: "Yellow",
         players: Players::Counted,
         value: |player| player.stats.yellow_cards.unwrap_or(0),
     },
     PlayerStatistic {
         id: "red_cards",
-        name: "Red cards",
+        name: "Red",
         players: Players::Counted,
         value: |player| player.stats.red_cards.unwrap_or(0),
     },
     // A second yellow in a match gives a yellow and a red, so it counts as two cards
     PlayerStatistic {
         id: "cards",
-        name: "Yellow + red cards",
+        name: "Yellow + red",
         players: Players::Counted,
         value: |player| {
             player.stats.yellow_cards.unwrap_or(0) + player.stats.red_cards.unwrap_or(0)
@@ -50,7 +50,7 @@ const PLAYER_STATISTICS: [PlayerStatistic; 4] = [
     },
     PlayerStatistic {
         id: "bench_points",
-        name: "Points on the bench",
+        name: "Bench points",
         players: Players::Benched,
         value: |player| player.stats.total_points,
     },
