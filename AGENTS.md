@@ -21,7 +21,7 @@ serves it as JSON plus a small Vue frontend.
 Config (file or env) ─► initializer ─► Client (web or local files)
                                           │
               ┌───────────────────────────┴───────────────┐
-   fetcher task (every 60s)                     computer task (every 30s)
+   fetcher task (every 60s)                     computer task (after each fetch)
    FPL API ─► FplEndpointsUpdate ─► merge into   clone FplEndpoints ─► compute
               Arc<RwLock<FplEndpoints>>          LeagueTable ─► Arc<RwLock<LeagueTable>>
                                                                    │

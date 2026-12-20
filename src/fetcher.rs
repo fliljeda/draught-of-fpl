@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 use std::ops::Deref;
 use std::sync::{Arc, RwLock};
+
 use std::time;
+use tokio::sync::Notify;
 
 use futures::join;
 
@@ -15,6 +17,7 @@ pub async fn endpoint_cache_fetcher(
     endpoints_lock: Arc<RwLock<Arc<FplEndpoints>>>,
     context: Arc<crate::AppContext>,
     mut static_info_last_fetch: Option<time::Instant>,
+    data_updated: Arc<Notify>,
 ) {
     let client = Arc::new(client);
     loop {
@@ -54,6 +57,8 @@ pub async fn endpoint_cache_fetcher(
                 tracing::trace!("Grabbed the lock");
                 // Copies the data first only if the computer is still using the old version
                 Arc::make_mut(&mut t).update(new);
+                // Tells the computer to recompute the table now
+                data_updated.notify_one();
             }
             Err(e) => {
                 tracing::error!("Could not grab write lock for endpoints: {}", e);
