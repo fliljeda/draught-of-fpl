@@ -813,4 +813,26 @@ mod play_status_tests {
         assert_eq!(status(&players, 10), &PlayStatus::Playing);
         assert_eq!(status(&players, 13), &PlayStatus::Benched);
     }
+
+    // In a blank gameweek the player has no fixtures, so they count as finished with no minutes
+    #[test]
+    fn starter_with_no_match_this_gameweek_is_replaced() {
+        let mut players = team_where_everyone_played();
+        let forward = pick(&mut players, 10);
+        forward.fixtures = Vec::new();
+        forward.has_played = false;
+        forward.fixtures_finished = true;
+        forward.has_upcoming_fixtures = false;
+
+        compute_play_status(&mut players);
+
+        assert_eq!(
+            status(&players, 10),
+            &PlayStatus::SubbedOff { subbed_with: 13 }
+        );
+        assert_eq!(
+            status(&players, 13),
+            &PlayStatus::SubbedIn { subbed_with: 10 }
+        );
+    }
 }
