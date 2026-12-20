@@ -94,6 +94,9 @@ but is easy to follow beats code that handles more.
   test names should describe the specific behaviour or value.
 - **Keep readable names that survive change,** such as a `TEAM_1` constant holding the
   team's name rather than a number that means nothing on its own.
+- **Function prefixes say what a function does.** `get_` reads a value FPL already gives
+  us, at most with a lookup or reformatting. `compute_` works out a value with our own
+  logic. `build_` assembles a value for the table sent to the frontend.
 
 ## FPL API notes and quirks
 
