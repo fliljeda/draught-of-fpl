@@ -372,4 +372,11 @@ mod bonus_tests {
         assert_eq!(compute_bonus_points(&fixture, 2), 0);
         assert_eq!(compute_bonus_points(&fixture, 3), 0);
     }
+
+    #[test]
+    fn player_missing_from_the_bps_list_gets_no_bonus() {
+        let fixture = fixture(90, &[(1, 40), (2, 30), (3, 20)]);
+
+        assert_eq!(compute_bonus_points(&fixture, 99), 0);
+    }
 }
