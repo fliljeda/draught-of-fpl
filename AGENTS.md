@@ -30,14 +30,22 @@ Config (file or env) ─► initializer ─► Client (web or local files)
                                 Browser: www/vue polls /table every 30s
 ```
 
-- `src/main.rs` – CLI (`-f <config>`), wiring, Axum routes (`/table`, `/fpl/player/{id}`, static files).
+A third task, the history loader, loads each finished gameweek's live data and picks once
+into `Arc<RwLock<History>>`, saving the responses under `cache_path`. `GET /statistics` is
+built on each request from the history plus the current gameweek in `FplEndpoints`.
+
+- `src/main.rs` – CLI (`-f <config>`), wiring, Axum routes (`/table`, `/statistics`, `/fpl/player/{id}`, static files).
 - `src/initializer.rs` – `AppConfig` (TOML file or `DOF_*` env vars) and `AppContext` (league id, team ids, intervals).
 - `src/client/` – HTTP/local-file client for each FPL endpoint.
 - `src/fetcher.rs` – periodic fetch; failed endpoints are `None` and keep their previous value (`FplEndpoints::update`).
 - `src/computer.rs` – builds `LeagueTable`: entries, totals, projected points, auto-sub projection (`compute_play_status`).
+- `src/history_loader.rs` – loads finished gameweeks into `History`, from the cache folder or FPL (2 s between requests).
+- `src/statistics.rs` – builds `Statistics`. A per-player statistic is one entry in `PLAYER_STATISTICS`; other kinds get their own `build_` function.
 - `src/propcomp.rs` – small "property computations" over `FplEndpoints` (names, points, fixtures, bonus calculation).
 - `src/storage/endpoints.rs` – `FplEndpoints` (raw cached API data) and its partial-update type.
 - `src/storage/table.rs` – **`LeagueTable`, the JSON contract with the frontend.**
+- `src/storage/history.rs` – `History`: the finished gameweeks loaded so far, as FPL sends them.
+- `src/storage/statistics.rs` – **`Statistics`, the JSON contract of `/statistics`.**
 - `src/structs/` – serde models of the raw FPL API responses.
 - `www/vue/` – frontend: `index.html`, `js/app.js` (Vue app + components), `js/functions.js`, `js/config.js`, `styles.css`.
 - `db/create-db.py` – snapshots the FPL API into `db/api/` for offline runs (`local_fetch = true`).
@@ -62,7 +70,9 @@ Server listens on `server_port` (default 8000) and serves the frontend from
 
 Config keys (`Config.toml` / env): `league_id` / `DOF_LEAGUE_ID` (required),
 `local_fetch` / `DOF_LOCAL_FETCH`, `local_url` / `DOF_LOCAL_URL`,
-`server_port` / `DOF_SERVER_PORT`, `asset_path` / `DOF_ASSET_PATH`.
+`server_port` / `DOF_SERVER_PORT`, `asset_path` / `DOF_ASSET_PATH`,
+`cache_path` / `DOF_CACHE_PATH` (where finished gameweeks are saved; without it they are
+fetched again after each restart).
 
 **Before every commit**, `cargo test` must pass, `cargo clippy --all-targets` must be
 warning-free and the code `cargo fmt`-formatted. If a lint exception is genuinely more
@@ -127,8 +137,8 @@ Base: `https://draft.premierleague.com/api`. Endpoints used: `/game`,
 - Components are registered in `js/app.js` with template strings.
 - Mobile first: check layout at ~375px; avoid hover-only interactions; keep touch
   targets reasonably large.
-- If you change the shape of `LeagueTable` (`src/storage/table.rs`), update
-  `www/vue/js/app.js` in the same branch, and vice versa.
+- If you change the shape of `LeagueTable` (`src/storage/table.rs`) or `Statistics`
+  (`src/storage/statistics.rs`), update `www/vue/js/app.js` in the same branch, and vice versa.
 
 ## Dependencies
 
