@@ -27,6 +27,7 @@ mod full_flow_tests;
 mod history_loader;
 mod initializer;
 mod propcomp;
+mod statistics;
 mod storage;
 mod structs;
 
@@ -43,7 +44,6 @@ struct Cli {
 pub struct AppState {
     endpoints: Arc<RwLock<Arc<FplEndpoints>>>,
     table: Arc<RwLock<LeagueTable>>,
-    #[expect(dead_code, reason = "read by /statistics in the next commit")]
     history: Arc<RwLock<History>>,
 }
 
@@ -155,6 +155,7 @@ fn build_router(state: AppState, asset_path: String) -> Router {
     Router::new()
         .route("/fpl/player/{id}", get(get_player))
         .route("/table", get(get_table))
+        .route("/statistics", get(get_statistics))
         .fallback_service(frontend)
         .with_state(state)
         .layer(CorsLayer::permissive())
@@ -190,4 +191,16 @@ async fn get_table(State(state): State<AppState>) -> Response {
         )
             .into_response(),
     }
+}
+
+// Built on each request, since it is only fetched when the statistics view is opened
+async fn get_statistics(State(state): State<AppState>) -> Response {
+    let (Ok(endpoints), Ok(history)) = (state.endpoints.read(), state.history.read()) else {
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Error reading the data for statistics",
+        )
+            .into_response();
+    };
+    Json(statistics::build_statistics(&endpoints, &history)).into_response()
 }
