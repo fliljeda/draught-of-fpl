@@ -1,3 +1,5 @@
 league_id = 26952
 local_fetch = false
 local_url = "db/api"
+# Where finished gameweeks are saved, so a restart reads them instead of fetching them again
+cache_path = "cache"

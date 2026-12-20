@@ -12,6 +12,8 @@ pub struct AppContext {
     pub team_ids: Vec<u32>,
     pub fetch_sleep_duration: Duration,
     pub static_info_fetch_freq: Duration,
+    // The wait after each request when loading finished gameweeks into the history
+    pub history_request_delay: Duration,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -21,6 +23,8 @@ pub struct AppConfig {
     pub local_url: Option<String>,
     pub server_port: Option<u16>,
     pub asset_path: Option<String>,
+    // Where finished gameweeks are saved. Without it they are fetched again after each restart.
+    pub cache_path: Option<String>,
 }
 
 impl AppConfig {
@@ -62,6 +66,8 @@ impl AppConfig {
 
         let asset_path = env::var("DOF_ASSET_PATH").ok();
 
+        let cache_path = env::var("DOF_CACHE_PATH").ok();
+
         let server_port = match env::var("DOF_SERVER_PORT") {
             Ok(val) => Some(val.parse().expect("DOF_SERVER_PORT must be a valid u16")),
             Err(_) => None,
@@ -73,6 +79,7 @@ impl AppConfig {
             local_url,
             server_port,
             asset_path,
+            cache_path,
         }
     }
 }
@@ -104,11 +111,14 @@ pub async fn initialize_app_context(client: &Client, league_id: u32) -> Option<A
 
     let static_info_fetch_freq = Duration::from_millis(1_800_000);
 
+    let history_request_delay = Duration::from_millis(2_000);
+
     Some(AppContext {
         league_id,
         team_ids,
         fetch_sleep_duration,
         static_info_fetch_freq,
+        history_request_delay,
     })
 }
 

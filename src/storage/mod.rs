@@ -1,4 +1,5 @@
 pub mod endpoints;
+pub mod history;
 pub mod table;
 
 pub use endpoints::FplEndpoints;
