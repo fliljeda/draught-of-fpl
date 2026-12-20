@@ -1,6 +1,6 @@
 // Builds the statistics sent to the frontend, over the finished gameweeks in the history and
-// the current gameweek. A statistic that counts something for the players whose points counted
-// is one more entry in PLAYER_STATISTICS. A statistic of another kind gets its own build_
+// the current gameweek. A statistic that adds something up for the players whose points counted,
+// or for those whose points didn't, is one more entry in PLAYER_STATISTICS. A statistic of another kind gets its own build_
 // function, added to the list in build_statistics.
 
 use crate::propcomp;
@@ -9,31 +9,50 @@ use crate::storage::statistics::{Statistic, StatisticTeam, Statistics};
 use crate::storage::FplEndpoints;
 use crate::structs::live::Element as LiveElement;
 
-// A statistic that adds up a value of each player whose points counted for a team
+// A statistic that adds up a value of each of a team's players in players
 struct PlayerStatistic {
     id: &'static str,
     name: &'static str,
+    players: Players,
     value: fn(&LiveElement) -> i32,
 }
 
-const PLAYER_STATISTICS: [PlayerStatistic; 3] = [
+// Which of a team's picked players a statistic adds up
+enum Players {
+    // The players whose points counted: the starting XI with the subs FPL has made so far.
+    // Our projected subs are not used.
+    Counted,
+    // The other picked players: the bench, and starters FPL subbed off
+    Benched,
+}
+
+const PLAYER_STATISTICS: [PlayerStatistic; 4] = [
     PlayerStatistic {
         id: "yellow_cards",
         name: "Yellow cards",
+        players: Players::Counted,
         value: |player| player.stats.yellow_cards.unwrap_or(0),
     },
     PlayerStatistic {
         id: "red_cards",
         name: "Red cards",
+        players: Players::Counted,
         value: |player| player.stats.red_cards.unwrap_or(0),
     },
     // A second yellow in a match gives a yellow and a red, so it counts as two cards
     PlayerStatistic {
         id: "cards",
         name: "Yellow + red cards",
+        players: Players::Counted,
         value: |player| {
             player.stats.yellow_cards.unwrap_or(0) + player.stats.red_cards.unwrap_or(0)
         },
+    },
+    PlayerStatistic {
+        id: "bench_points",
+        name: "Points on the bench",
+        players: Players::Benched,
+        value: |player| player.stats.total_points,
     },
 ];
 
@@ -87,7 +106,7 @@ fn build_player_statistic(
             team_name: propcomp::get_team_name(endpoints, entry.entry_id),
             value: gameweeks
                 .iter()
-                .map(|(_, gameweek)| compute_team_value(gameweek, entry.entry_id, statistic.value))
+                .map(|(_, gameweek)| compute_team_value(gameweek, entry.entry_id, statistic))
                 .sum(),
         })
         .collect();
@@ -101,18 +120,23 @@ fn build_player_statistic(
     }
 }
 
-// Adds up value over the players whose points counted for the team in the gameweek: the
-// starting XI with the subs FPL has made so far. Our projected subs are not used.
-fn compute_team_value(gameweek: &Gameweek, entry_id: u32, value: fn(&LiveElement) -> i32) -> i32 {
+// Adds up the statistic's value over the team's players in the gameweek
+fn compute_team_value(gameweek: &Gameweek, entry_id: u32, statistic: &PlayerStatistic) -> i32 {
     let Some(team_gw) = gameweek.teams_gws.get(&entry_id) else {
         return 0;
     };
     team_gw
         .picks
         .iter()
-        .filter(|pick| propcomp::compute_player_is_on_field(pick, team_gw))
+        .filter(|pick| {
+            let counted = propcomp::compute_player_is_on_field(pick, team_gw);
+            match statistic.players {
+                Players::Counted => counted,
+                Players::Benched => !counted,
+            }
+        })
         .filter_map(|pick| gameweek.live.elements.get(&pick.element))
-        .map(value)
+        .map(statistic.value)
         .sum()
 }
 
@@ -149,9 +173,19 @@ mod tests {
         }
     }
 
-    fn yellow_cards(player: &LiveElement) -> i32 {
-        player.stats.yellow_cards.unwrap_or(0)
-    }
+    const YELLOW_CARDS: PlayerStatistic = PlayerStatistic {
+        id: "yellow_cards",
+        name: "Yellow cards",
+        players: Players::Counted,
+        value: |player| player.stats.yellow_cards.unwrap_or(0),
+    };
+
+    const BENCHED_YELLOW_CARDS: PlayerStatistic = PlayerStatistic {
+        id: "benched_yellow_cards",
+        name: "Benched yellow cards",
+        players: Players::Benched,
+        value: |player| player.stats.yellow_cards.unwrap_or(0),
+    };
 
     // Player 2 started, and player 12 came in for player 1. Player 1 was subbed off and player
     // 13 stayed on the bench, so their cards don't count.
@@ -159,13 +193,24 @@ mod tests {
     fn only_players_whose_points_counted_are_added_up() {
         let gameweek = gameweek_with_yellows();
 
-        assert_eq!(compute_team_value(&gameweek, TEAM, yellow_cards), 2);
+        assert_eq!(compute_team_value(&gameweek, TEAM, &YELLOW_CARDS), 2);
+    }
+
+    // Player 1 was subbed off and player 13 stayed on the bench
+    #[test]
+    fn benched_players_are_the_ones_whose_points_did_not_count() {
+        let gameweek = gameweek_with_yellows();
+
+        assert_eq!(
+            compute_team_value(&gameweek, TEAM, &BENCHED_YELLOW_CARDS),
+            2
+        );
     }
 
     #[test]
     fn team_without_picks_in_a_gameweek_counts_zero() {
         let gameweek = gameweek_with_yellows();
 
-        assert_eq!(compute_team_value(&gameweek, 99, yellow_cards), 0);
+        assert_eq!(compute_team_value(&gameweek, 99, &YELLOW_CARDS), 0);
     }
 }

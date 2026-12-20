@@ -1,8 +1,8 @@
 // A complete season history: GW 1 to 8 finished, and GW 9 is the current gameweek before
 // kickoff. Statistics count the finished gameweeks from the history and GW 9 from the live data.
 //
-// The cards were counted by hand from the snapshot files: per gameweek, the starting XI with
-// FPL's subs.
+// The values were counted by hand from the snapshot files: per gameweek, the starting XI with
+// FPL's subs for the cards, and the other picked players for the points on the bench.
 
 use std::sync::LazyLock;
 
@@ -77,6 +77,17 @@ fn yellow_and_red_cards_per_team() {
     expect_statistic("cards", TEAM_4, 15);
     expect_statistic("cards", TEAM_5, 4);
     expect_statistic("cards", TEAM_6, 9);
+}
+
+// GW 9 has not kicked off, so only GW 1 to 8 give points
+#[test]
+fn points_on_the_bench_per_team() {
+    expect_statistic("bench_points", TEAM_1, 107);
+    expect_statistic("bench_points", TEAM_2, 45);
+    expect_statistic("bench_points", TEAM_3, 89);
+    expect_statistic("bench_points", TEAM_4, 89);
+    expect_statistic("bench_points", TEAM_5, 20);
+    expect_statistic("bench_points", TEAM_6, 42);
 }
 
 // Team 01 and Team 03 both have 14, so they are ordered by name
