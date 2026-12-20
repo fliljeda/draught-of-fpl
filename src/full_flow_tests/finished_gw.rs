@@ -743,6 +743,14 @@ fn point_sources_of_player_with_red_card() {
 }
 
 #[test]
+fn frontend_files_must_be_checked_with_the_server_before_reuse() {
+    let (status, headers, _) = get_with_headers("2026-10-31-gw8-finished-gw", "/js/app.js");
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers["cache-control"], "no-cache");
+}
+
+#[test]
 fn known_player_id_returns_the_player() {
     let (status, body) = get("2026-10-31-gw8-finished-gw", "/fpl/player/350");
 
