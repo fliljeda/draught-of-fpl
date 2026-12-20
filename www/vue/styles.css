@@ -561,32 +561,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  width: 100%;
   margin-bottom: 0.25rem;
-  padding: 0.25rem 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.statistic-header:focus-visible {
-  outline: 2px solid #777064;
-  outline-offset: 2px;
-}
-
-/* Points right when collapsed and down when expanded, like the bench */
-.statistic-header svg {
-  flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-  color: #746e64;
-}
-
-.statistic-header[aria-expanded="true"] svg {
-  transform: rotate(90deg);
 }
 
 .statistic-name {
@@ -624,4 +599,38 @@ body {
 
 .statistic-value {
   font-weight: 600;
+}
+
+/* Under the rows, across the whole card, so it is easy to see and to tap */
+.statistic-expander {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 2.5rem;
+  margin-top: 0.25rem;
+  border: 0;
+  border-top: 1px solid rgba(82, 81, 81, 0.25);
+  background: transparent;
+  color: #38362f;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.statistic-expander:focus-visible {
+  outline: 2px solid #777064;
+  outline-offset: 2px;
+}
+
+/* Points down when collapsed and up when expanded */
+.statistic-expander svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.statistic-expander[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }

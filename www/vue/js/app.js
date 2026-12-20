@@ -493,19 +493,25 @@ app.component('player-fixtures', {
 app.component('team-card', teamCard)
 
 // One statistic: every team ranked by its value. Teams with the same value share a rank.
+// How many teams a statistic shows before it is expanded
+const COLLAPSED_TEAMS = 3;
+
 app.component('statistic-card', {
   props: { statistic: Object, gameweeks: Array },
   data() {
     return {
-      // Collapsed shows only the leaders. Teams sharing first place are all shown.
+      // Collapsed shows the top COLLAPSED_TEAMS teams
       expanded: false
     }
   },
   computed: {
-    // The teams are sorted, so the leaders come first and keep their index
+    // The teams are sorted, so the top teams come first and keep their index
     shownTeams() {
       if (this.expanded) return this.statistic.teams;
-      return this.statistic.teams.filter((team, index) => this.rank(index) === 1);
+      return this.statistic.teams.slice(0, COLLAPSED_TEAMS);
+    },
+    canExpand() {
+      return this.statistic.teams.length > COLLAPSED_TEAMS;
     },
     // In the source shape point-source-icon expects. Most statistic ids are FPL's stat names,
     // which point-source-icon has icons for.
@@ -529,19 +535,22 @@ app.component('statistic-card', {
     }
   },
   template: `<div class="statistic-card">
-    <button type="button" class="statistic-header" :aria-expanded="expanded" @click="expanded = !expanded">
+    <div class="statistic-header">
       <point-source-icon v-for="source in iconSources" :key="source.stat" :source="source"></point-source-icon>
       <span class="statistic-name">{{ statistic.name }}</span>
       <span class="statistic-gameweeks">{{ gameweekLabel }}</span>
-      <svg aria-hidden="true" viewBox="0 0 12 12" fill="none" focusable="false">
-        <path d="m4.5 3 3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </button>
+    </div>
     <div v-for="(team, index) in shownTeams" :key="team.team_code" class="statistic-row">
       <span class="statistic-rank">{{ rank(index) }}</span>
       <span class="statistic-team">{{ team.team_name }}</span>
       <span class="statistic-value">{{ team.value }}</span>
     </div>
+    <button v-if="canExpand" type="button" class="statistic-expander" :aria-expanded="expanded" @click="expanded = !expanded">
+      <span>{{ expanded ? "Show less" : "Show all " + statistic.teams.length }}</span>
+      <svg aria-hidden="true" viewBox="0 0 12 12" fill="none" focusable="false">
+        <path d="m3 4.5 3 3 3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
   </div>`
 })
 app.mount('#app');
