@@ -95,15 +95,19 @@ async fn main() {
         table: Arc::clone(&table),
     };
 
+    // The fetcher signals the computer after each update, so the table is recomputed right away
+    let data_updated = Arc::new(tokio::sync::Notify::new());
     tokio::spawn(fetcher::endpoint_cache_fetcher(
         client,
         endpoints_fetch_clone,
         app_context,
         static_info_last_fetch,
+        Arc::clone(&data_updated),
     ));
     tokio::spawn(computer::league_table_computer(
         table_compute_clone,
         endpoints_compute_clone,
+        data_updated,
     ));
 
     let asset_path = app_config

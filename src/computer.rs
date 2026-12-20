@@ -1,7 +1,8 @@
 use std::collections::HashMap;
 use std::convert::TryInto;
 use std::sync::{Arc, RwLock};
-use std::time;
+
+use tokio::sync::Notify;
 
 use crate::propcomp;
 use crate::storage::table::{
@@ -10,17 +11,14 @@ use crate::storage::table::{
 };
 use crate::storage::{FplEndpoints, LeagueTable};
 
+// Recomputes the table each time the fetcher signals new data
 pub async fn league_table_computer(
     lock: Arc<RwLock<LeagueTable>>,
     endpoints_lock: Arc<RwLock<Arc<FplEndpoints>>>,
+    data_updated: Arc<Notify>,
 ) {
     loop {
-        {
-            let sleep_ms = 30_000;
-            tracing::trace!("Sleeping computer thread for {} ms", sleep_ms);
-            tokio::time::sleep(time::Duration::from_millis(sleep_ms)).await;
-        }
-
+        data_updated.notified().await;
         update_league_table(&lock, &endpoints_lock).await;
     }
 }
@@ -571,6 +569,33 @@ mod tests {
         assert_eq!(team(&table, "Team 02").players.len(), 14);
         assert!(!team(&table, "Team 02").players.iter().any(|p| p.id == 350));
         assert_eq!(team(&table, "Team 01").players.len(), 15);
+    }
+
+    #[tokio::test]
+    async fn table_is_recomputed_when_the_fetcher_signals_new_data() {
+        let endpoints = load_endpoints("2026-10-31-gw8-finished-gw").await;
+        let table_lock = Arc::new(RwLock::new(build_league_table(&endpoints)));
+        let mut new_endpoints = endpoints;
+        new_endpoints.details.league.name = String::from("New name");
+        let endpoints_lock = Arc::new(RwLock::new(Arc::new(new_endpoints)));
+        let data_updated = Arc::new(Notify::new());
+
+        tokio::spawn(league_table_computer(
+            Arc::clone(&table_lock),
+            Arc::clone(&endpoints_lock),
+            Arc::clone(&data_updated),
+        ));
+        assert_eq!(table_lock.read().unwrap().name, "Test League");
+
+        data_updated.notify_one();
+        // Waits up to a second for the computer to pick it up
+        for _ in 0..100 {
+            if table_lock.read().unwrap().name == "New name" {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(table_lock.read().unwrap().name, "New name");
     }
 
     #[tokio::test]
