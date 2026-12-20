@@ -496,9 +496,11 @@ app.component('team-card', teamCard)
 app.component('statistic-card', {
   props: { statistic: Object, gameweeks: Array },
   computed: {
-    // The source shape point-source-icon expects. Statistic ids are FPL's stat names.
-    iconSource() {
-      return { stat: this.statistic.id, name: this.statistic.name, amount: 1 };
+    // In the source shape point-source-icon expects. Most statistic ids are FPL's stat names,
+    // which point-source-icon has icons for.
+    iconSources() {
+      const stats = this.statistic.id === "cards" ? ["yellow_cards", "red_cards"] : [this.statistic.id];
+      return stats.map(stat => ({ stat: stat, name: this.statistic.name, amount: 1 }));
     },
     // Says so while finished gameweeks are still being loaded after a restart
     gameweekLabel() {
@@ -517,7 +519,7 @@ app.component('statistic-card', {
   },
   template: `<div class="statistic-card">
     <div class="statistic-header">
-      <point-source-icon :source="iconSource"></point-source-icon>
+      <point-source-icon v-for="source in iconSources" :key="source.stat" :source="source"></point-source-icon>
       <span class="statistic-name">{{ statistic.name }}</span>
       <span class="statistic-gameweeks">{{ gameweekLabel }}</span>
     </div>

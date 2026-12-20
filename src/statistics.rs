@@ -16,11 +16,26 @@ struct PlayerStatistic {
     value: fn(&LiveElement) -> i32,
 }
 
-const PLAYER_STATISTICS: [PlayerStatistic; 1] = [PlayerStatistic {
-    id: "yellow_cards",
-    name: "Yellow cards",
-    value: |player| player.stats.yellow_cards.unwrap_or(0),
-}];
+const PLAYER_STATISTICS: [PlayerStatistic; 3] = [
+    PlayerStatistic {
+        id: "yellow_cards",
+        name: "Yellow cards",
+        value: |player| player.stats.yellow_cards.unwrap_or(0),
+    },
+    PlayerStatistic {
+        id: "red_cards",
+        name: "Red cards",
+        value: |player| player.stats.red_cards.unwrap_or(0),
+    },
+    // A second yellow in a match gives a yellow and a red, so it counts as two cards
+    PlayerStatistic {
+        id: "cards",
+        name: "Yellow + red cards",
+        value: |player| {
+            player.stats.yellow_cards.unwrap_or(0) + player.stats.red_cards.unwrap_or(0)
+        },
+    },
+];
 
 pub fn build_statistics(endpoints: &FplEndpoints, history: &History) -> Statistics {
     let current = get_current_gameweek(endpoints, history);
