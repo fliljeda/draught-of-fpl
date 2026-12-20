@@ -6,6 +6,8 @@ use std::collections::HashMap;
 use std::error;
 use std::fmt;
 
+pub mod paths;
+
 pub const FPL_API_BASE: &str = "https://draft.premierleague.com/api";
 pub const DEFAULT_LOCAL_API_BASE: &str = "/fpl/api";
 
@@ -147,7 +149,7 @@ impl Client {
         teams.iter().copied().zip(results).collect()
     }
 
-    // Fetches an endpoint by its path, such as "/game", and reads the JSON into T
+    // Fetches an endpoint by its path from paths, and reads the JSON into T
     async fn fetch<T: de::DeserializeOwned>(&self, path: &str) -> Result<T, ClientError> {
         let url = format!("{}{}", self.get_base_url(), path);
         let body = self.get(&url).await?;
@@ -156,17 +158,17 @@ impl Client {
 
     /* Fetches from /league/{league_code}/details endpoint */
     pub async fn get_league_details(&self, league_code: u32) -> Result<Details, ClientError> {
-        self.fetch(&format!("/league/{league_code}/details")).await
+        self.fetch(&paths::league_details(league_code)).await
     }
 
     /* Fetches from /game endpoint */
     pub async fn get_game(&self) -> Result<Game, ClientError> {
-        self.fetch("/game").await
+        self.fetch(paths::GAME).await
     }
 
     /* Fetches from /entry/{team}/event/{gw} endpoint */
     pub async fn get_team_gw(&self, team: u32, gw: u32) -> Result<TeamGw, ClientError> {
-        self.fetch(&format!("/entry/{team}/event/{gw}")).await
+        self.fetch(&paths::team_gw(team, gw)).await
     }
 
     pub async fn get_multiple_teams_gw(
@@ -180,7 +182,7 @@ impl Client {
 
     /* Fetches from /entry/{team}/public endpoint */
     pub async fn get_team_info(&self, team: u32) -> Result<TeamInfo, ClientError> {
-        self.fetch(&format!("/entry/{team}/public")).await
+        self.fetch(&paths::team_info(team)).await
     }
 
     pub async fn get_multiple_teams_info(
@@ -193,12 +195,12 @@ impl Client {
 
     /* Fetches from /event/{gw}/live endpoint */
     pub async fn get_gw_points_live(&self, gw: u32) -> Result<Live, ClientError> {
-        self.fetch(&format!("/event/{gw}/live")).await
+        self.fetch(&paths::live(gw)).await
     }
 
     /* Fetches from /bootstrap-static endpoint */
     pub async fn get_static(&self) -> Result<StaticInfo, ClientError> {
-        self.fetch("/bootstrap-static").await
+        self.fetch(paths::BOOTSTRAP_STATIC).await
     }
 }
 
