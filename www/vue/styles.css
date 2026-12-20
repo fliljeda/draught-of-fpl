@@ -440,3 +440,72 @@ body {
   font-size: 0.85rem;
   border-bottom: 1px solid rgba(82, 81, 81, 0.16);
 }
+
+.team-header-row {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.team-name {
+  font-size: 1.75rem;
+}
+
+.team-points {
+  font-size: 2rem;
+  margin-left: auto;
+}
+
+.team-gameweek {
+  font-size: 1.4rem;
+}
+
+.team-player {
+  font-size: 1rem;
+}
+
+.shirt {
+  width: 1.2rem;
+  height: 1.5rem;
+}
+
+.shirt-small {
+  width: 0.8rem;
+  height: 1rem;
+}
+
+.player-name {
+  margin: auto 2px;
+}
+
+.subbed-row {
+  margin: auto 0px;
+}
+
+.subbed-off-player {
+  opacity: 0.8;
+}
+
+.subbed-off-name {
+  margin: auto 1px;
+  font-size: 0.8rem;
+}
+
+.sub-arrow {
+  margin: auto 1px;
+}
+
+.point-source-icon-slot {
+  margin: auto;
+  height: 1.25rem;
+}
+
+/* More specific than ".point-source-icon svg", which makes other icons display: block */
+.point-source-icon svg.card-icon {
+  min-width: 12px;
+  display: inline-block;
+}
+
+.point-source-icon svg.card-icon-wide {
+  min-width: 16px;
+  display: inline-block;
+}
