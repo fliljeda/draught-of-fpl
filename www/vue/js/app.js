@@ -38,9 +38,16 @@ const app = Vue.createApp({
       });
     };
 
-    // Initial data fetch, then fetch again in intervals
+    // Initial data fetch, then fetch again in intervals while the page is visible.
+    // Phones keep background tabs alive, so this saves data nobody looks at.
     loadTable();
-    setInterval(loadTable, 30000);
+    setInterval(() => {
+      if (!document.hidden) loadTable();
+    }, 30000);
+    // Fetches right away when the page is shown again, so it's never stale
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) loadTable();
+    });
   },
   data() {
     return {
