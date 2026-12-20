@@ -52,8 +52,6 @@ const app = Vue.createApp({
     }
   },
   methods: {
-    doSomething() {
-    },
     updateTeams() {
 
       // Sort by points in reverse order to create elements with most points first

@@ -41,9 +41,6 @@
     <div>
         <!-- The Vue app-->
         <div id="app">
-            <button style="visibility: hidden; position: absolute; top: 20vh; width: 15vw " @click="doSomething">
-                Do
-            </button>
             <div>
                 <div id="card-holder">
                     <team-card v-for="(team, index) in teams" :key="team.team_code" :team="team">
