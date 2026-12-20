@@ -1,26 +1,7 @@
 
+// Fetches a URL and calls callback with the response text, or with null if the request fails
 function httpGetAsync(theUrl, callback) {
-    var xmlHttp = new XMLHttpRequest();
-    xmlHttp.onreadystatechange = function () {
-        if (xmlHttp.readyState == 4 && xmlHttp.status == 200) {
-            callback(xmlHttp.responseText);
-        } else if (xmlHttp.readyState == 4) {
-            callback(null);
-        }
-    }
-    xmlHttp.open("GET", theUrl, true); // true for asynchronous 
-    xmlHttp.send(null);
-}
-
-function httpGetBlocking(theUrl, callback) {
-    var xmlHttp = new XMLHttpRequest();
-    xmlHttp.onreadystatechange = function () {
-        if (xmlHttp.readyState == 4 && xmlHttp.status == 200) {
-            callback(xmlHttp.responseText);
-        } else if (xmlHttp.readyState == 4) {
-            callback(null);
-        };
-    }
-    xmlHttp.open("GET", theUrl, false); // true for asynchronous 
-    xmlHttp.send(null);
+    fetch(theUrl)
+        .then((response) => (response.ok ? response.text() : null), () => null)
+        .then(callback);
 }
