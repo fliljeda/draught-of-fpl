@@ -774,4 +774,27 @@ mod play_status_tests {
         );
         assert_eq!(status(&players, 13), &PlayStatus::Benched);
     }
+
+    // A 3-5-2 whose bench has a midfielder before a defender
+    #[test]
+    fn a_defender_comes_in_to_keep_three_defenders() {
+        let mut players = team_where_everyone_played();
+        pick(&mut players, 5).team_pos = Position::Mid;
+        pick(&mut players, 13).team_pos = Position::Mid;
+        pick(&mut players, 14).team_pos = Position::Def;
+        // One of the three defenders
+        did_not_play(&mut players, 2);
+
+        compute_play_status(&mut players);
+
+        assert_eq!(
+            status(&players, 2),
+            &PlayStatus::SubbedOff { subbed_with: 14 }
+        );
+        assert_eq!(status(&players, 13), &PlayStatus::Benched);
+        assert_eq!(
+            status(&players, 14),
+            &PlayStatus::SubbedIn { subbed_with: 2 }
+        );
+    }
 }
