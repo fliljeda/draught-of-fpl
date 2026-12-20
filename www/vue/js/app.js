@@ -255,15 +255,7 @@ teamCard = {
             </div>
 
             <div v-if="selectedPlayerId === player.id" class="inline-player-details" @click.stop>
-              <div class="inline-player-heading">
-                <div>
-                  <strong>{{ player.full_name }}</strong>
-                  <span>{{ player.team.name }} · {{ player.team_pos }}</span>
-                </div>
-                <span class="inline-player-score">{{ getPlayerPointsString(player) }} pts</span>
-              </div>
-
-              <player-fixtures :player="player"></player-fixtures>
+              <player-details :player="player"></player-details>
             </div>
           </div>
         </div>
@@ -287,15 +279,7 @@ teamCard = {
               </button>
 
               <div v-if="selectedPlayerId === player.id" class="inline-player-details bench-player-details">
-                <div class="inline-player-heading">
-                  <div>
-                    <strong>{{ player.full_name }}</strong>
-                    <span>{{ player.team.name }} · {{ player.team_pos }}</span>
-                  </div>
-                <span class="inline-player-score">{{ getPlayerPointsString(player) }} pts</span>
-                </div>
-
-                <player-fixtures :player="player"></player-fixtures>
+                <player-details :player="player"></player-details>
               </div>
             </div>
         </div>
@@ -407,6 +391,24 @@ app.component('fixture-tag', {
     <span v-if="status.text" class="fixture-status" :class="status.class">{{ status.text }}</span>
     <span v-if="player.fixtures.length > 1" class="fixture-opponent">+{{ player.fixtures.length - 1 }}</span>
   </span>`
+});
+
+// The details shown when tapping a player, in the lineup or on the bench
+app.component('player-details', {
+  props: { player: Object },
+  template: `<div class="inline-player-heading">
+      <div>
+        <strong>{{ player.full_name }}</strong>
+        <span>{{ player.team.name }} · {{ player.team_pos }}</span>
+      </div>
+      <span class="inline-player-score">{{ points }} pts</span>
+    </div>
+    <player-fixtures :player="player"></player-fixtures>`,
+  computed: {
+    points() {
+      return teamCard.methods.getPlayerPointsString(this.player);
+    }
+  }
 });
 
 app.component('player-fixtures', {
