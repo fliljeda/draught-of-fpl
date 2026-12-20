@@ -595,3 +595,145 @@ mod tests {
         assert_eq!(table_lock.read().unwrap().name, "New name");
     }
 }
+
+// Hand-written tests of the auto-sub projection, for cases no snapshot covers.
+// Players are numbered by their pick: 1 is the goalkeeper, 2–11 the rest of the XI,
+// 12 the bench goalkeeper and 13–15 the outfield bench in priority order.
+#[cfg(test)]
+mod play_status_tests {
+    use super::*;
+    use crate::storage::table::{InjuryStatus, TableTeam};
+
+    // A player who has played, in the given pick and position
+    fn player(pick: i32, team_pos: Position) -> TablePlayer {
+        TablePlayer {
+            id: pick as u32,
+            full_name: format!("Player {pick}"),
+            display_name: format!("Player {pick}"),
+            team: TableTeam {
+                id: 1,
+                name: String::from("Club"),
+                short_name: String::from("CLB"),
+                code: 1,
+                shirt_url: String::new(),
+                gk_shirt_url: String::new(),
+            },
+            team_pos,
+            points: 2,
+            bps: 10,
+            projected_points: 2,
+            point_sources: Vec::new(),
+            fixtures: Vec::new(),
+            on_field: pick <= 11,
+            pick_number: pick,
+            has_played: true,
+            fixtures_finished: true,
+            has_upcoming_fixtures: false,
+            status: InjuryStatus::Available,
+            news: None,
+            play_status: PlayStatus::Unknown,
+        }
+    }
+
+    // A 4-4-2 where everyone played: GK, 2–5 DEF, 6–9 MID, 10–11 FWD, then a bench of
+    // 12 GK, 13 DEF, 14 MID and 15 FWD
+    fn team_where_everyone_played() -> Vec<TablePlayer> {
+        let positions = [
+            Position::Gk,
+            Position::Def,
+            Position::Def,
+            Position::Def,
+            Position::Def,
+            Position::Mid,
+            Position::Mid,
+            Position::Mid,
+            Position::Mid,
+            Position::Fwd,
+            Position::Fwd,
+            Position::Gk,
+            Position::Def,
+            Position::Mid,
+            Position::Fwd,
+        ];
+        positions
+            .into_iter()
+            .enumerate()
+            .map(|(i, team_pos)| player(i as i32 + 1, team_pos))
+            .collect()
+    }
+
+    fn pick(players: &mut [TablePlayer], pick: i32) -> &mut TablePlayer {
+        players.iter_mut().find(|p| p.pick_number == pick).unwrap()
+    }
+
+    // The player's match is over and they got no minutes
+    fn did_not_play(players: &mut [TablePlayer], pick_number: i32) {
+        let player = pick(players, pick_number);
+        player.has_played = false;
+        player.fixtures_finished = true;
+        player.has_upcoming_fixtures = false;
+    }
+
+    // The player's match hasn't started yet
+    fn match_still_to_come(players: &mut [TablePlayer], pick_number: i32) {
+        let player = pick(players, pick_number);
+        player.has_played = false;
+        player.fixtures_finished = false;
+        player.has_upcoming_fixtures = true;
+    }
+
+    fn status(players: &[TablePlayer], pick: i32) -> &PlayStatus {
+        &players
+            .iter()
+            .find(|p| p.pick_number == pick)
+            .unwrap()
+            .play_status
+    }
+
+    #[test]
+    fn nobody_is_subbed_when_the_whole_xi_played() {
+        let mut players = team_where_everyone_played();
+
+        compute_play_status(&mut players);
+
+        assert_eq!(status(&players, 1), &PlayStatus::Playing);
+        assert_eq!(status(&players, 10), &PlayStatus::Playing);
+        assert_eq!(status(&players, 11), &PlayStatus::Playing);
+        assert_eq!(status(&players, 12), &PlayStatus::Benched);
+        assert_eq!(status(&players, 13), &PlayStatus::Benched);
+        assert_eq!(status(&players, 14), &PlayStatus::Benched);
+        assert_eq!(status(&players, 15), &PlayStatus::Benched);
+    }
+
+    #[test]
+    fn starter_who_did_not_play_is_replaced_by_the_first_bench_player() {
+        let mut players = team_where_everyone_played();
+        // A forward
+        did_not_play(&mut players, 10);
+
+        compute_play_status(&mut players);
+
+        assert_eq!(
+            status(&players, 10),
+            &PlayStatus::SubbedOff { subbed_with: 13 }
+        );
+        assert_eq!(
+            status(&players, 13),
+            &PlayStatus::SubbedIn { subbed_with: 10 }
+        );
+        assert_eq!(status(&players, 14), &PlayStatus::Benched);
+        assert_eq!(status(&players, 15), &PlayStatus::Benched);
+    }
+
+    #[test]
+    fn starter_whose_match_is_still_to_come_stays_in() {
+        let mut players = team_where_everyone_played();
+        // A forward
+        match_still_to_come(&mut players, 10);
+
+        compute_play_status(&mut players);
+
+        assert_eq!(status(&players, 10), &PlayStatus::Playing);
+        assert_eq!(status(&players, 13), &PlayStatus::Benched);
+    }
+}
