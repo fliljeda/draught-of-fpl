@@ -288,3 +288,38 @@ mod tests {
         assert_eq!(player.full_name(), "Alisson Becker");
     }
 }
+
+// Hand-written tests of the bonus projection. No snapshot exercises it, because FPL
+// already sends bonus in its live data during matches.
+#[cfg(test)]
+mod bonus_tests {
+    use super::*;
+    use serde_json::json;
+
+    // A fixture at the given minute, with BPS as (player id, bps) for the home side
+    fn fixture(minutes: i32, bps: &[(u32, i32)]) -> LiveFixture {
+        let bps: Vec<_> = bps
+            .iter()
+            .map(|(element, value)| json!({ "element": element, "value": value }))
+            .collect();
+        serde_json::from_value(json!({
+            "id": 1,
+            "started": true,
+            "stats": [{ "s": "bps", "h": bps, "a": [] }],
+            "finished": false,
+            "finished_provisional": false,
+            "minutes": minutes,
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn top_three_get_three_two_and_one() {
+        let fixture = fixture(90, &[(1, 40), (2, 30), (3, 20), (4, 10)]);
+
+        assert_eq!(compute_bonus_points(&fixture, 1), 3);
+        assert_eq!(compute_bonus_points(&fixture, 2), 2);
+        assert_eq!(compute_bonus_points(&fixture, 3), 1);
+        assert_eq!(compute_bonus_points(&fixture, 4), 0);
+    }
+}
