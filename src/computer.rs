@@ -756,4 +756,22 @@ mod play_status_tests {
             &PlayStatus::SubbedIn { subbed_with: 10 }
         );
     }
+
+    #[test]
+    fn goalkeeper_is_replaced_by_the_bench_goalkeeper() {
+        let mut players = team_where_everyone_played();
+        did_not_play(&mut players, 1);
+
+        compute_play_status(&mut players);
+
+        assert_eq!(
+            status(&players, 1),
+            &PlayStatus::SubbedOff { subbed_with: 12 }
+        );
+        assert_eq!(
+            status(&players, 12),
+            &PlayStatus::SubbedIn { subbed_with: 1 }
+        );
+        assert_eq!(status(&players, 13), &PlayStatus::Benched);
+    }
 }
