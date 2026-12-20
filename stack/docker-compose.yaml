@@ -27,7 +27,13 @@ services:
       - "traefik.http.routers.dof.rule=Host(`${HOSTNAME}`)"
       - "traefik.http.routers.dof.entrypoints=websecure"
       - "traefik.http.routers.dof.tls.certresolver=le"
+    volumes:
+      # Finished gameweeks, kept so a restart doesn't fetch them from FPL again
+      - dof-cache:/app/cache
 
   registry:
     image: registry:3
     restart: always
+
+volumes:
+  dof-cache:
