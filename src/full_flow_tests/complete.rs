@@ -1,0 +1,78 @@
+// A complete season history: GW 1 to 8 finished, and GW 9 is the current gameweek before
+// kickoff. Statistics count the finished gameweeks from the history and GW 9 from the live data.
+//
+// The yellow cards were counted by hand from the snapshot files: per gameweek, the starting XI
+// with FPL's subs.
+
+use std::sync::LazyLock;
+
+use serde_json::{json, Value};
+
+use super::*;
+
+// Built once by the first test that uses it, then shared by the others
+static STATISTICS: LazyLock<Value> = LazyLock::new(|| {
+    let (status, body) = get("complete-gw9-before-kickoff", "/statistics");
+    assert_eq!(status, StatusCode::OK);
+    serde_json::from_str(&body).unwrap()
+});
+
+#[track_caller]
+fn statistic(id: &str) -> &'static Value {
+    STATISTICS["statistics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|statistic| statistic["id"] == id)
+        .unwrap_or_else(|| panic!("{id} is not in the statistics"))
+}
+
+#[track_caller]
+fn expect_statistic(id: &str, team_name: &str, expected: i32) {
+    let team = statistic(id)["teams"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|team| team["team_name"] == team_name)
+        .unwrap_or_else(|| panic!("{team_name} is not in {id}"));
+
+    assert_eq!(team["value"], expected, "{team_name}: {id}");
+}
+
+#[test]
+fn finished_gameweeks_and_the_current_one_are_counted() {
+    assert_eq!(STATISTICS["gameweeks"], json!([1, 2, 3, 4, 5, 6, 7, 8, 9]));
+}
+
+#[test]
+fn yellow_cards_statistic_has_a_name_for_the_gui() {
+    assert_eq!(statistic("yellow_cards")["name"], "Yellow cards");
+}
+
+#[test]
+fn yellow_cards_per_team() {
+    expect_statistic("yellow_cards", TEAM_1, 14);
+    expect_statistic("yellow_cards", TEAM_2, 16);
+    expect_statistic("yellow_cards", TEAM_3, 14);
+    expect_statistic("yellow_cards", TEAM_4, 15);
+    expect_statistic("yellow_cards", TEAM_5, 3);
+    expect_statistic("yellow_cards", TEAM_6, 9);
+}
+
+// Team 01 and Team 03 both have 14, so they are ordered by name
+#[test]
+fn teams_are_ordered_by_yellow_cards() {
+    let teams = &statistic("yellow_cards")["teams"];
+
+    assert_eq!(teams[0]["team_name"], TEAM_2);
+    assert_eq!(teams[1]["team_name"], TEAM_4);
+    assert_eq!(teams[2]["team_name"], TEAM_1);
+    assert_eq!(teams[3]["team_name"], TEAM_3);
+    assert_eq!(teams[4]["team_name"], TEAM_6);
+    assert_eq!(teams[5]["team_name"], TEAM_5);
+}
+
+#[test]
+fn teams_in_statistics_have_the_same_team_code_as_in_the_table() {
+    assert_eq!(statistic("yellow_cards")["teams"][0]["team_code"], 138590);
+}

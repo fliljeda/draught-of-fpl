@@ -15,6 +15,7 @@ use crate::client::Client;
 use crate::storage::history::History;
 use crate::{build_router, computer, fetcher, history_loader, initializer, AppState};
 
+mod complete;
 mod finished_gw;
 mod midweek;
 
