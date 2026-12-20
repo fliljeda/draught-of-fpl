@@ -43,7 +43,7 @@ const app = Vue.createApp({
       teams: [],
       // "table" or "statistics"
       view: "table",
-      // Fetched when the statistics view is first opened
+      // Fetched when the statistics view is first opened, then refreshed while it is shown
       statistics: null
     }
   },
@@ -69,9 +69,11 @@ const app = Vue.createApp({
         if (resp) this.statistics = JSON.parse(resp);
       });
     },
+    // Statistics are fetched the first time they are shown. After that the regular refresh
+    // keeps them up to date while they are shown.
     showView(view) {
       this.view = view;
-      if (view === "statistics") this.loadStatistics();
+      if (view === "statistics" && !this.statistics) this.loadStatistics();
     },
     updateTeams() {
 
