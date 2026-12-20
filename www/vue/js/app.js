@@ -15,9 +15,9 @@ function setLoaderFail() {
   document.getElementById("loadertext").innerHTML = "Failed to fetch data.."
 }
 
-function updateLoader(resp) {
-  if (resp) {
-    setLoaderTitle(that.table.name);
+function updateLoader(table) {
+  if (table) {
+    setLoaderTitle(table.name);
     moveLoader();
   } else {
     setLoaderFail();
@@ -26,24 +26,21 @@ function updateLoader(resp) {
 
 const app = Vue.createApp({
   created() {
-    that = this;
-    onResp = function (resp) {
-      if (resp) {
-        that.table = JSON.parse(resp);
-        that.updateTeams();
-      }
-      updateLoader(resp)
-    }
+    const loadTable = () => {
+      httpGetAsync("/table", (resp) => {
+        if (resp) {
+          this.table = JSON.parse(resp);
+          this.updateTeams();
+          updateLoader(this.table);
+        } else {
+          updateLoader(null);
+        }
+      });
+    };
 
-    // Initial data fetch
-    httpGetAsync("/table", function (resp) {
-      onResp(resp)
-    });
-
-    // Continuously fetch data in intervals
-    setInterval(function (resp) {
-      httpGetAsync("/table", onResp);
-    }, 30000);
+    // Initial data fetch, then fetch again in intervals
+    loadTable();
+    setInterval(loadTable, 30000);
   },
   data() {
     return {
@@ -55,14 +52,14 @@ const app = Vue.createApp({
     updateTeams() {
 
       // Sort by points in reverse order to create elements with most points first
-      that.table.entries.sort((a, b) => {
-        if (that.table.scoring === "H2H") {
+      this.table.entries.sort((a, b) => {
+        if (this.table.scoring === "H2H") {
           return b.h2h_info.points - a.h2h_info.points;
         } else {
           return b.total_points - a.total_points;
         }
       });
-      that.teams = that.table.entries;
+      this.teams = this.table.entries;
     }
   }
 })
