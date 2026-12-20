@@ -354,4 +354,12 @@ mod bonus_tests {
         assert_eq!(compute_bonus_points(&fixture, 4), 1);
         assert_eq!(compute_bonus_points(&fixture, 5), 0);
     }
+
+    #[test]
+    fn no_bonus_with_fewer_than_three_players_in_the_bps_list() {
+        let fixture = fixture(90, &[(1, 40), (2, 30)]);
+
+        assert_eq!(compute_bonus_points(&fixture, 1), 0);
+        assert_eq!(compute_bonus_points(&fixture, 2), 0);
+    }
 }
