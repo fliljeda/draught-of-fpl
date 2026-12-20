@@ -751,6 +751,25 @@ fn frontend_files_must_be_checked_with_the_server_before_reuse() {
 }
 
 #[test]
+fn table_is_gzipped_for_browsers_that_accept_it() {
+    let request = Request::get("/table")
+        .header("accept-encoding", "gzip")
+        .body(Body::empty())
+        .unwrap();
+    let (status, headers, gzipped) = send("2026-10-31-gw8-finished-gw", request);
+    let (_, plain) = get("2026-10-31-gw8-finished-gw", "/table");
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers["content-encoding"], "gzip");
+    assert!(
+        gzipped.len() < plain.len() / 5,
+        "gzipped {} bytes, plain {} bytes",
+        gzipped.len(),
+        plain.len()
+    );
+}
+
+#[test]
 fn known_player_id_returns_the_player() {
     let (status, body) = get("2026-10-31-gw8-finished-gw", "/fpl/player/350");
 

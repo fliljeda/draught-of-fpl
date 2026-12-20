@@ -86,6 +86,14 @@ fn get(snapshot: &str, path: &str) -> (StatusCode, String) {
 
 // The same as get, and also returns the response headers
 fn get_with_headers(snapshot: &str, path: &str) -> (StatusCode, HeaderMap, String) {
+    let request = Request::get(path).body(Body::empty()).unwrap();
+    let (status, headers, body) = send(snapshot, request);
+    (status, headers, String::from_utf8(body).unwrap())
+}
+
+// Starts the app on a snapshot as main does and sends it the request. The body is
+// returned as bytes, since a compressed body isn't text.
+fn send(snapshot: &str, request: Request<Body>) -> (StatusCode, HeaderMap, Vec<u8>) {
     let runtime = tokio::runtime::Runtime::new().unwrap();
     runtime.block_on(async {
         let root = env!("CARGO_MANIFEST_DIR");
@@ -106,7 +114,6 @@ fn get_with_headers(snapshot: &str, path: &str) -> (StatusCode, HeaderMap, Strin
         };
         let app = build_router(state, format!("{root}/www/vue"));
 
-        let request = Request::get(path).body(Body::empty()).unwrap();
         let response = app.oneshot(request).await.unwrap();
         let status = response.status();
         let headers = response.headers().clone();
@@ -114,6 +121,6 @@ fn get_with_headers(snapshot: &str, path: &str) -> (StatusCode, HeaderMap, Strin
         let body = axum::body::to_bytes(response.into_body(), usize::MAX)
             .await
             .unwrap();
-        (status, headers, String::from_utf8(body.to_vec()).unwrap())
+        (status, headers, body.to_vec())
     })
 }

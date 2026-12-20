@@ -9,6 +9,7 @@ use axum::{
     Json, Router,
 };
 use clap::Parser;
+use tower_http::compression::CompressionLayer;
 use tower_http::cors::CorsLayer;
 use tower_http::set_header::SetResponseHeader;
 
@@ -140,6 +141,8 @@ fn build_router(state: AppState, asset_path: String) -> Router {
         .fallback_service(frontend)
         .with_state(state)
         .layer(CorsLayer::permissive())
+        // Gzips responses for browsers that accept it, which shrinks /table to under a tenth
+        .layer(CompressionLayer::new())
 }
 
 async fn get_player(
