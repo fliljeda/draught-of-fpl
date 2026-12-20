@@ -797,4 +797,20 @@ mod play_status_tests {
             &PlayStatus::SubbedIn { subbed_with: 2 }
         );
     }
+
+    // In a double gameweek, fixtures_finished stays false until both matches are over
+    #[test]
+    fn starter_with_a_second_match_still_to_come_stays_in() {
+        let mut players = team_where_everyone_played();
+        let forward = pick(&mut players, 10);
+        // No minutes in the first match, the second still to come
+        forward.has_played = false;
+        forward.fixtures_finished = false;
+        forward.has_upcoming_fixtures = true;
+
+        compute_play_status(&mut players);
+
+        assert_eq!(status(&players, 10), &PlayStatus::Playing);
+        assert_eq!(status(&players, 13), &PlayStatus::Benched);
+    }
 }
