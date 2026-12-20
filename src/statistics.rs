@@ -1,0 +1,156 @@
+// Builds the statistics sent to the frontend, over the finished gameweeks in the history and
+// the current gameweek. A statistic that counts something for the players whose points counted
+// is one more entry in PLAYER_STATISTICS. A statistic of another kind gets its own build_
+// function, added to the list in build_statistics.
+
+use crate::propcomp;
+use crate::storage::history::{Gameweek, History};
+use crate::storage::statistics::{Statistic, StatisticTeam, Statistics};
+use crate::storage::FplEndpoints;
+use crate::structs::live::Element as LiveElement;
+
+// A statistic that adds up a value of each player whose points counted for a team
+struct PlayerStatistic {
+    id: &'static str,
+    name: &'static str,
+    value: fn(&LiveElement) -> i32,
+}
+
+const PLAYER_STATISTICS: [PlayerStatistic; 1] = [PlayerStatistic {
+    id: "yellow_cards",
+    name: "Yellow cards",
+    value: |player| player.stats.yellow_cards.unwrap_or(0),
+}];
+
+pub fn build_statistics(endpoints: &FplEndpoints, history: &History) -> Statistics {
+    let current = get_current_gameweek(endpoints, history);
+    let mut gameweeks: Vec<(u32, &Gameweek)> = history
+        .gameweeks
+        .iter()
+        .map(|(gw, gameweek)| (*gw, gameweek))
+        .collect();
+    if let Some((gw, gameweek)) = &current {
+        gameweeks.push((*gw, gameweek));
+    }
+
+    let statistics = PLAYER_STATISTICS
+        .iter()
+        .map(|statistic| build_player_statistic(endpoints, &gameweeks, statistic))
+        .collect();
+
+    Statistics {
+        gameweeks: gameweeks.iter().map(|(gw, _)| *gw).collect(),
+        statistics,
+    }
+}
+
+// The current gameweek from the data fetched every minute, or None if it is already in the
+// history or the season has not started
+fn get_current_gameweek(endpoints: &FplEndpoints, history: &History) -> Option<(u32, Gameweek)> {
+    let gw = endpoints.current_gw()?;
+    if history.gameweeks.contains_key(&gw) {
+        return None;
+    }
+    let gameweek = Gameweek {
+        live: endpoints.live.clone(),
+        teams_gws: endpoints.teams_gws.clone(),
+    };
+    Some((gw, gameweek))
+}
+
+fn build_player_statistic(
+    endpoints: &FplEndpoints,
+    gameweeks: &[(u32, &Gameweek)],
+    statistic: &PlayerStatistic,
+) -> Statistic {
+    let mut teams: Vec<StatisticTeam> = endpoints
+        .details
+        .league_entries
+        .iter()
+        .map(|entry| StatisticTeam {
+            team_code: entry.entry_id,
+            team_name: propcomp::get_team_name(endpoints, entry.entry_id),
+            value: gameweeks
+                .iter()
+                .map(|(_, gameweek)| compute_team_value(gameweek, entry.entry_id, statistic.value))
+                .sum(),
+        })
+        .collect();
+    // Highest first. Teams with the same value are ordered by name, so the order never jumps.
+    teams.sort_by(|a, b| b.value.cmp(&a.value).then(a.team_name.cmp(&b.team_name)));
+
+    Statistic {
+        id: String::from(statistic.id),
+        name: String::from(statistic.name),
+        teams,
+    }
+}
+
+// Adds up value over the players whose points counted for the team in the gameweek: the
+// starting XI with the subs FPL has made so far. Our projected subs are not used.
+fn compute_team_value(gameweek: &Gameweek, entry_id: u32, value: fn(&LiveElement) -> i32) -> i32 {
+    let Some(team_gw) = gameweek.teams_gws.get(&entry_id) else {
+        return 0;
+    };
+    team_gw
+        .picks
+        .iter()
+        .filter(|pick| propcomp::compute_player_is_on_field(pick, team_gw))
+        .filter_map(|pick| gameweek.live.elements.get(&pick.element))
+        .map(value)
+        .sum()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    const TEAM: u32 = 1;
+
+    // A gameweek where the team picked players 1 to 15 in that order, FPL subbed player 12 in
+    // for player 1, and players 1, 2, 12 and 13 got a yellow card
+    fn gameweek_with_yellows() -> Gameweek {
+        let picks: Vec<_> = (1..=15)
+            .map(|id| json!({ "element": id, "position": id }))
+            .collect();
+        let team_gw = json!({
+            "picks": picks,
+            "subs": [{ "element_in": 12, "element_out": 1, "event": 1 }],
+        });
+        let player = |yellow_cards: i32| {
+            json!({
+                "explain": [],
+                "stats": { "minutes": 90, "bps": 0, "total_points": 0, "yellow_cards": yellow_cards },
+            })
+        };
+        let live = json!({
+            "elements": { "1": player(1), "2": player(1), "3": player(0), "12": player(1), "13": player(1) },
+            "fixtures": [],
+        });
+        Gameweek {
+            live: serde_json::from_value(live).unwrap(),
+            teams_gws: [(TEAM, serde_json::from_value(team_gw).unwrap())].into(),
+        }
+    }
+
+    fn yellow_cards(player: &LiveElement) -> i32 {
+        player.stats.yellow_cards.unwrap_or(0)
+    }
+
+    // Player 2 started, and player 12 came in for player 1. Player 1 was subbed off and player
+    // 13 stayed on the bench, so their cards don't count.
+    #[test]
+    fn only_players_whose_points_counted_are_added_up() {
+        let gameweek = gameweek_with_yellows();
+
+        assert_eq!(compute_team_value(&gameweek, TEAM, yellow_cards), 2);
+    }
+
+    #[test]
+    fn team_without_picks_in_a_gameweek_counts_zero() {
+        let gameweek = gameweek_with_yellows();
+
+        assert_eq!(compute_team_value(&gameweek, 99, yellow_cards), 0);
+    }
+}

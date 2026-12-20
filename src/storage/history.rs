@@ -6,7 +6,6 @@ use crate::structs::{Live, TeamGw};
 // and every league team's picks, keyed by entry_id. Kept as FPL sends it, so a new statistic
 // can use any of it.
 #[derive(Debug, Clone)]
-#[expect(dead_code, reason = "read by statistics in the next commit")]
 pub struct Gameweek {
     pub live: Live,
     pub teams_gws: HashMap<u32, TeamGw>,
