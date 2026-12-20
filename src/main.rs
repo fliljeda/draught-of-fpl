@@ -3,13 +3,14 @@ use std::sync::{Arc, RwLock};
 use axum::{
     extract::Path,
     extract::State,
-    http::StatusCode,
+    http::{header, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
     routing::get,
     Json, Router,
 };
 use clap::Parser;
 use tower_http::cors::CorsLayer;
+use tower_http::set_header::SetResponseHeader;
 
 pub use initializer::AppContext;
 
@@ -122,7 +123,13 @@ async fn main() {
 
 // Build the router with CORS middleware
 fn build_router(state: AppState, asset_path: String) -> Router {
-    let frontend = tower_http::services::ServeDir::new(asset_path);
+    // Browsers must check with the server before reusing a cached frontend file, so a deploy
+    // shows on the next page load. An unchanged file is answered with "304 Not Modified".
+    let frontend = SetResponseHeader::overriding(
+        tower_http::services::ServeDir::new(asset_path),
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("no-cache"),
+    );
     Router::new()
         .route("/fpl/player/{id}", get(get_player))
         .route("/table", get(get_table))

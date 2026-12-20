@@ -6,7 +6,7 @@
 use std::sync::{Arc, RwLock};
 
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::http::{HeaderMap, Request, StatusCode};
 use serde_json::Value;
 use tower::ServiceExt;
 
@@ -80,6 +80,12 @@ fn get_table(snapshot: &str) -> Value {
 // Starts the app on a snapshot as main does, without the background tasks, and
 // returns the status and body of a GET request to path
 fn get(snapshot: &str, path: &str) -> (StatusCode, String) {
+    let (status, _, body) = get_with_headers(snapshot, path);
+    (status, body)
+}
+
+// The same as get, and also returns the response headers
+fn get_with_headers(snapshot: &str, path: &str) -> (StatusCode, HeaderMap, String) {
     let runtime = tokio::runtime::Runtime::new().unwrap();
     runtime.block_on(async {
         let root = env!("CARGO_MANIFEST_DIR");
@@ -103,10 +109,11 @@ fn get(snapshot: &str, path: &str) -> (StatusCode, String) {
         let request = Request::get(path).body(Body::empty()).unwrap();
         let response = app.oneshot(request).await.unwrap();
         let status = response.status();
+        let headers = response.headers().clone();
 
         let body = axum::body::to_bytes(response.into_body(), usize::MAX)
             .await
             .unwrap();
-        (status, String::from_utf8(body.to_vec()).unwrap())
+        (status, headers, String::from_utf8(body.to_vec()).unwrap())
     })
 }
