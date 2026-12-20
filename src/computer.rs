@@ -736,4 +736,24 @@ mod play_status_tests {
         assert_eq!(status(&players, 10), &PlayStatus::Playing);
         assert_eq!(status(&players, 13), &PlayStatus::Benched);
     }
+
+    #[test]
+    fn bench_player_who_did_not_play_is_skipped() {
+        let mut players = team_where_everyone_played();
+        // A forward, and the first bench player
+        did_not_play(&mut players, 10);
+        did_not_play(&mut players, 13);
+
+        compute_play_status(&mut players);
+
+        assert_eq!(
+            status(&players, 10),
+            &PlayStatus::SubbedOff { subbed_with: 14 }
+        );
+        assert_eq!(status(&players, 13), &PlayStatus::Benched);
+        assert_eq!(
+            status(&players, 14),
+            &PlayStatus::SubbedIn { subbed_with: 10 }
+        );
+    }
 }
