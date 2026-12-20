@@ -4,6 +4,7 @@
 // Each snapshot has its own file of tests. The helpers they share are here.
 
 use std::sync::{Arc, RwLock};
+use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{HeaderMap, Request, StatusCode};
@@ -11,7 +12,8 @@ use serde_json::Value;
 use tower::ServiceExt;
 
 use crate::client::Client;
-use crate::{build_router, computer, fetcher, initializer, AppState};
+use crate::storage::history::History;
+use crate::{build_router, computer, fetcher, history_loader, initializer, AppState};
 
 mod finished_gw;
 mod midweek;
@@ -108,9 +110,15 @@ fn send(snapshot: &str, request: Request<Body>) -> (StatusCode, HeaderMap, Vec<u
             .unwrap();
         let table = computer::build_league_table(&endpoints);
 
+        let endpoints = RwLock::new(Arc::new(endpoints));
+        let history = RwLock::new(History::default());
+        history_loader::load_missing_gameweeks(&client, &endpoints, &history, None, Duration::ZERO)
+            .await;
+
         let state = AppState {
-            endpoints: Arc::new(RwLock::new(Arc::new(endpoints))),
+            endpoints: Arc::new(endpoints),
             table: Arc::new(RwLock::new(table)),
+            history: Arc::new(history),
         };
         let app = build_router(state, format!("{root}/www/vue"));
 

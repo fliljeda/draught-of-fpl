@@ -13,13 +13,12 @@ use crate::storage::FplEndpoints;
 use crate::structs::*;
 
 pub async fn endpoint_cache_fetcher(
-    client: Client,
+    client: Arc<Client>,
     endpoints_lock: Arc<RwLock<Arc<FplEndpoints>>>,
     context: Arc<crate::AppContext>,
     mut static_info_last_fetch: Option<time::Instant>,
     data_updated: Arc<Notify>,
 ) {
-    let client = Arc::new(client);
     loop {
         let app_context = context.deref().clone();
         let fetch_sleep_duration = app_context.fetch_sleep_duration;
@@ -193,6 +192,7 @@ mod tests {
             team_ids: vec![138589],
             fetch_sleep_duration: Duration::from_secs(60),
             static_info_fetch_freq: Duration::from_secs(1800),
+            history_request_delay: Duration::ZERO,
         }
     }
 

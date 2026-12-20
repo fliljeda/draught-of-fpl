@@ -48,7 +48,7 @@ enum Source {
     Local(String),
 }
 
-fn deserialize_endpoint_struct<T>(s: &str) -> Result<T, ClientError>
+pub fn deserialize_endpoint_struct<T>(s: &str) -> Result<T, ClientError>
 where
     T: de::DeserializeOwned,
 {
@@ -151,9 +151,14 @@ impl Client {
 
     // Fetches an endpoint by its path from paths, and reads the JSON into T
     async fn fetch<T: de::DeserializeOwned>(&self, path: &str) -> Result<T, ClientError> {
-        let url = format!("{}{}", self.get_base_url(), path);
-        let body = self.get(&url).await?;
+        let body = self.fetch_text(path).await?;
         deserialize_endpoint_struct(&body)
+    }
+
+    // Fetches an endpoint by its path from paths, and returns the response as it is
+    pub async fn fetch_text(&self, path: &str) -> Result<String, ClientError> {
+        let url = format!("{}{}", self.get_base_url(), path);
+        self.get(&url).await
     }
 
     /* Fetches from /league/{league_code}/details endpoint */

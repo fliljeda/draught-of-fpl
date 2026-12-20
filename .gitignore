@@ -4,3 +4,4 @@
 .idea/
 Config.toml
 /db/api
+/cache

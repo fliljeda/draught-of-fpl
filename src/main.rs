@@ -16,6 +16,7 @@ use tower_http::set_header::SetResponseHeader;
 pub use initializer::AppContext;
 
 use crate::client::Client;
+use crate::storage::history::History;
 use crate::storage::{FplEndpoints, LeagueTable};
 
 mod client;
@@ -23,6 +24,7 @@ mod computer;
 mod fetcher;
 #[cfg(test)]
 mod full_flow_tests;
+mod history_loader;
 mod initializer;
 mod propcomp;
 mod storage;
@@ -41,6 +43,8 @@ struct Cli {
 pub struct AppState {
     endpoints: Arc<RwLock<Arc<FplEndpoints>>>,
     table: Arc<RwLock<LeagueTable>>,
+    #[expect(dead_code, reason = "read by /statistics in the next commit")]
+    history: Arc<RwLock<History>>,
 }
 
 // Use four worker threads to make sure the two spawned tasks do not starve the main server task, even if they fail to yield.
@@ -54,10 +58,10 @@ async fn main() {
     let cli = Cli::parse();
     let app_config = initializer::AppConfig::initialize(cli.config_source);
 
-    let client = match app_config.local_fetch {
+    let client = Arc::new(match app_config.local_fetch {
         Some(true) => Client::new_local(app_config.local_url.clone()).unwrap(),
         Some(false) | None => Client::new().unwrap(),
-    };
+    });
 
     let league_id = app_config.league_id;
 
@@ -91,13 +95,26 @@ async fn main() {
     let table = Arc::new(RwLock::new(table));
     let table_compute_clone = Arc::clone(&table);
 
+    let history = Arc::new(RwLock::new(History::default()));
+
     let state = AppState {
         endpoints: Arc::clone(&endpoints),
         table: Arc::clone(&table),
+        history: Arc::clone(&history),
     };
 
     // The fetcher signals the computer after each update, so the table is recomputed right away
     let data_updated = Arc::new(tokio::sync::Notify::new());
+    if app_config.cache_path.is_none() {
+        tracing::info!("No cache_path set, finished gameweeks are fetched again after a restart");
+    }
+    tokio::spawn(history_loader::history_loader(
+        Arc::clone(&client),
+        Arc::clone(&endpoints),
+        history,
+        app_config.cache_path.clone(),
+        app_context.history_request_delay,
+    ));
     tokio::spawn(fetcher::endpoint_cache_fetcher(
         client,
         endpoints_fetch_clone,
