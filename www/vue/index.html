@@ -41,11 +41,22 @@
     <div>
         <!-- The Vue app-->
         <div id="app">
-            <div>
-                <div id="card-holder">
-                    <team-card v-for="(team, index) in teams" :key="team.team_code" :team="team">
-                    </team-card>
-                </div>
+            <nav v-if="teams.length" class="view-tabs">
+                <button type="button" :class="{ active: view === 'table' }" @click="showView('table')">Table</button>
+                <button type="button" :class="{ active: view === 'statistics' }" @click="showView('statistics')">Statistics</button>
+            </nav>
+            <!-- v-show keeps the team cards' open players and benches when switching views -->
+            <div v-show="view === 'table'" id="card-holder">
+                <team-card v-for="(team, index) in teams" :key="team.team_code" :team="team">
+                </team-card>
+            </div>
+            <div v-if="view === 'statistics'" id="statistics-holder">
+                <p v-if="!statistics" class="statistics-message">Loading statistics</p>
+                <template v-else>
+                    <statistic-card v-for="statistic in statistics.statistics" :key="statistic.id"
+                        :statistic="statistic" :gameweeks="statistics.gameweeks">
+                    </statistic-card>
+                </template>
             </div>
         </div>
     </div>

@@ -26,7 +26,34 @@ function updateLoader(table) {
 
 const app = Vue.createApp({
   created() {
-    const loadTable = () => {
+    // Initial data fetch, then fetch again in intervals while the page is visible.
+    // Phones keep background tabs alive, so this saves data nobody looks at.
+    this.refresh();
+    setInterval(() => {
+      if (!document.hidden) this.refresh();
+    }, 30000);
+    // Fetches right away when the page is shown again, so it's never stale
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) this.refresh();
+    });
+  },
+  data() {
+    return {
+      table: {},
+      teams: [],
+      // "table" or "statistics"
+      view: "table",
+      // Fetched when the statistics view is first opened
+      statistics: null
+    }
+  },
+  methods: {
+    // The table is always kept up to date. Statistics only while they are shown.
+    refresh() {
+      this.loadTable();
+      if (this.view === "statistics") this.loadStatistics();
+    },
+    loadTable() {
       httpGetAsync("/table", (resp) => {
         if (resp) {
           this.table = JSON.parse(resp);
@@ -36,26 +63,16 @@ const app = Vue.createApp({
           updateLoader(null);
         }
       });
-    };
-
-    // Initial data fetch, then fetch again in intervals while the page is visible.
-    // Phones keep background tabs alive, so this saves data nobody looks at.
-    loadTable();
-    setInterval(() => {
-      if (!document.hidden) loadTable();
-    }, 30000);
-    // Fetches right away when the page is shown again, so it's never stale
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) loadTable();
-    });
-  },
-  data() {
-    return {
-      table: {},
-      teams: []
-    }
-  },
-  methods: {
+    },
+    loadStatistics() {
+      httpGetAsync("/statistics", (resp) => {
+        if (resp) this.statistics = JSON.parse(resp);
+      });
+    },
+    showView(view) {
+      this.view = view;
+      if (view === "statistics") this.loadStatistics();
+    },
     updateTeams() {
 
       // Sort by points in reverse order to create elements with most points first
@@ -472,4 +489,41 @@ app.component('player-fixtures', {
 });
 
 app.component('team-card', teamCard)
+
+// One statistic: every team ranked by its value. Teams with the same value share a rank.
+app.component('statistic-card', {
+  props: { statistic: Object, gameweeks: Array },
+  computed: {
+    // The source shape point-source-icon expects. Statistic ids are FPL's stat names.
+    iconSource() {
+      return { stat: this.statistic.id, name: this.statistic.name, amount: 1 };
+    },
+    // Says so while finished gameweeks are still being loaded after a restart
+    gameweekLabel() {
+      if (this.gameweeks.length === 0) return "";
+      const first = this.gameweeks[0];
+      const last = this.gameweeks[this.gameweeks.length - 1];
+      const label = first === last ? `GW ${first}` : `GW ${first}–${last}`;
+      return this.gameweeks.length === last - first + 1 ? label : `${label}, loading`;
+    }
+  },
+  methods: {
+    rank(index) {
+      const value = this.statistic.teams[index].value;
+      return this.statistic.teams.findIndex(team => team.value === value) + 1;
+    }
+  },
+  template: `<div class="statistic-card">
+    <div class="statistic-header">
+      <point-source-icon :source="iconSource"></point-source-icon>
+      <span class="statistic-name">{{ statistic.name }}</span>
+      <span class="statistic-gameweeks">{{ gameweekLabel }}</span>
+    </div>
+    <div v-for="(team, index) in statistic.teams" :key="team.team_code" class="statistic-row">
+      <span class="statistic-rank">{{ rank(index) }}</span>
+      <span class="statistic-team">{{ team.team_name }}</span>
+      <span class="statistic-value">{{ team.value }}</span>
+    </div>
+  </div>`
+})
 app.mount('#app');
