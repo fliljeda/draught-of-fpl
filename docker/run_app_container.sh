@@ -6,4 +6,5 @@ function cleanup {
 }
 trap cleanup INT EXIT TERM
 
- docker run --init --rm -p 8000:80 --env DOF_LEAGUE_ID=26952 --name dof dof
+# Finished gameweeks are saved in the dof-cache volume, so the next run reads them from there
+ docker run --init --rm -p 8000:80 --env DOF_LEAGUE_ID=26952 --volume dof-cache:/app/cache --name dof dof
