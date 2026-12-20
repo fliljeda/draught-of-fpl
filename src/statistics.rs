@@ -26,7 +26,7 @@ enum Players {
     Benched,
 }
 
-const PLAYER_STATISTICS: [PlayerStatistic; 4] = [
+const PLAYER_STATISTICS: [PlayerStatistic; 5] = [
     PlayerStatistic {
         id: "yellow_cards",
         name: "Yellow",
@@ -47,6 +47,12 @@ const PLAYER_STATISTICS: [PlayerStatistic; 4] = [
         value: |player| {
             player.stats.yellow_cards.unwrap_or(0) + player.stats.red_cards.unwrap_or(0)
         },
+    },
+    PlayerStatistic {
+        id: "penalties_missed",
+        name: "Penalties missed",
+        players: Players::Counted,
+        value: |player| player.stats.penalties_missed.unwrap_or(0),
     },
     PlayerStatistic {
         id: "bench_points",
