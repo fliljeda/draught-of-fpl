@@ -2,7 +2,8 @@
 // kickoff. Statistics count the finished gameweeks from the history and GW 9 from the live data.
 //
 // The values were counted by hand from the snapshot files: per gameweek, the starting XI with
-// FPL's subs for the cards, and the other picked players for the points on the bench.
+// FPL's subs for the cards and penalties missed, and the other picked players for the points on
+// the bench.
 
 use std::sync::LazyLock;
 
@@ -77,6 +78,16 @@ fn yellow_and_red_cards_per_team() {
     expect_statistic("cards", TEAM_4, 15);
     expect_statistic("cards", TEAM_5, 4);
     expect_statistic("cards", TEAM_6, 9);
+}
+
+#[test]
+fn penalties_missed_per_team() {
+    expect_statistic("penalties_missed", TEAM_1, 2);
+    expect_statistic("penalties_missed", TEAM_2, 0);
+    expect_statistic("penalties_missed", TEAM_3, 0);
+    expect_statistic("penalties_missed", TEAM_4, 0);
+    expect_statistic("penalties_missed", TEAM_5, 0);
+    expect_statistic("penalties_missed", TEAM_6, 0);
 }
 
 // GW 9 has not kicked off, so only GW 1 to 8 give points
