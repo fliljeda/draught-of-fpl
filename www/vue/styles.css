@@ -601,22 +601,23 @@ body {
   font-weight: 600;
 }
 
-/* Under the rows, across the whole card, so it is easy to see and to tap */
+/* Under the rows, across the whole card so it is easy to tap. It reaches into the card's bottom
+   padding, so the card doesn't get a tall chin. */
 .statistic-expander {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   width: 100%;
-  min-height: 2.5rem;
-  margin-top: 0.25rem;
+  margin: 0 0 -0.4rem;
+  padding: 0.3rem 0;
   border: 0;
-  border-top: 1px solid rgba(82, 81, 81, 0.25);
   background: transparent;
   color: #38362f;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 600;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -627,8 +628,8 @@ body {
 
 /* Points down when collapsed and up when expanded */
 .statistic-expander svg {
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 0.8rem;
+  height: 0.8rem;
 }
 
 .statistic-expander[aria-expanded="true"] svg {
