@@ -456,11 +456,13 @@ fn compute_play_status(players: &mut [TablePlayer]) {
             .map(|p| p.id)
             .collect();
 
-        // collect non-playing on-field player IDs that could be subbed off
+        // collect non-playing on-field outfield player IDs that could be subbed off. The
+        // goalkeeper can only be replaced by the bench goalkeeper, which is handled above.
         let mut available_non_playing_ids: Vec<u32> = players
             .iter()
             .filter(|p| {
                 p.on_field
+                    && p.team_pos != Position::Gk
                     && !p.has_played
                     && p.fixtures_finished
                     && !subs.iter().any(|s| s.player_out == p.id)
@@ -834,5 +836,30 @@ mod play_status_tests {
             status(&players, 13),
             &PlayStatus::SubbedIn { subbed_with: 10 }
         );
+    }
+
+    // FPL only lets the bench goalkeeper replace the goalkeeper. If that isn't possible, the
+    // goalkeeper stays in with 0 points and the bench is used for the outfield players.
+    #[test]
+    fn outfield_bench_player_never_replaces_the_goalkeeper() {
+        let mut players = team_where_everyone_played();
+        did_not_play(&mut players, 1);
+        did_not_play(&mut players, 12);
+        // A forward
+        did_not_play(&mut players, 10);
+
+        compute_play_status(&mut players);
+
+        assert_eq!(status(&players, 1), &PlayStatus::Playing);
+        assert_eq!(status(&players, 12), &PlayStatus::Benched);
+        assert_eq!(
+            status(&players, 10),
+            &PlayStatus::SubbedOff { subbed_with: 13 }
+        );
+        assert_eq!(
+            status(&players, 13),
+            &PlayStatus::SubbedIn { subbed_with: 10 }
+        );
+        assert_eq!(status(&players, 14), &PlayStatus::Benched);
     }
 }
