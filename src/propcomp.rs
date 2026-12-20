@@ -344,4 +344,14 @@ mod bonus_tests {
         assert_eq!(compute_bonus_points(&fixture, 3), 2);
         assert_eq!(compute_bonus_points(&fixture, 4), 0);
     }
+
+    // As in FPL, both get 1
+    #[test]
+    fn tie_for_third_place() {
+        let fixture = fixture(90, &[(1, 40), (2, 30), (3, 20), (4, 20), (5, 10)]);
+
+        assert_eq!(compute_bonus_points(&fixture, 3), 1);
+        assert_eq!(compute_bonus_points(&fixture, 4), 1);
+        assert_eq!(compute_bonus_points(&fixture, 5), 0);
+    }
 }
