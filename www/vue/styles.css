@@ -65,7 +65,8 @@
   top: calc(50vh - (10vw + 10vh)/4);
 }
 
-#card-holder {
+#card-holder,
+#statistics-holder {
   margin: 1rem;
 }
 
@@ -81,12 +82,16 @@ body {
   flex-flow: row;
 }
 
+.team-card,
+.statistic-card {
+  margin: 1rem auto;
+}
+
 .team-card {
   position: relative;
   --player-surface: #e7e0d6;
   max-width: 700px;
   background-color: rgb(219, 210, 197);
-  margin: 1rem auto;
   padding: 0.5rem;
 }
 
@@ -388,11 +393,13 @@ body {
 }
 
 @media (max-width: 520px) {
-  #card-holder {
+  #card-holder,
+  #statistics-holder {
     margin: 0.4rem;
   }
 
-  .team-card {
+  .team-card,
+  .statistic-card {
     margin: 0.55rem auto;
   }
 
@@ -508,4 +515,87 @@ body {
 .point-source-icon svg.card-icon-wide {
   min-width: 16px;
   display: inline-block;
+}
+
+/* Tabs between the league table and the statistics: quiet, but visible */
+.view-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  max-width: 700px;
+  margin: 0.5rem auto 0;
+  border-bottom: 1px solid rgba(82, 81, 81, 0.18);
+}
+
+.view-tabs button {
+  font: inherit;
+  font-size: 1rem;
+  color: rgba(82, 81, 81, 0.6);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0.6rem 0.25rem;
+  cursor: pointer;
+}
+
+.view-tabs button.active {
+  color: rgb(82, 81, 81);
+  font-weight: 600;
+  border-bottom-color: rgb(82, 81, 81);
+}
+
+
+.statistics-message {
+  text-align: center;
+}
+
+/* The margin is set together with .team-card's, so both shrink the same on phones */
+.statistic-card {
+  max-width: 700px;
+  background-color: rgb(219, 210, 197);
+  padding: 0.75rem 1rem;
+}
+
+.statistic-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.statistic-name {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.statistic-gameweeks {
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: rgba(82, 81, 81, 0.7);
+}
+
+.statistic-row {
+  display: flex;
+  align-items: center;
+  font-size: 1.1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid rgba(82, 81, 81, 0.12);
+}
+
+.statistic-header + .statistic-row {
+  border-top: none;
+}
+
+.statistic-rank {
+  width: 1.75rem;
+  color: rgba(82, 81, 81, 0.6);
+}
+
+.statistic-team {
+  flex: 1;
+}
+
+.statistic-value {
+  font-weight: 600;
 }
