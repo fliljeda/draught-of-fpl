@@ -362,4 +362,14 @@ mod bonus_tests {
         assert_eq!(compute_bonus_points(&fixture, 1), 0);
         assert_eq!(compute_bonus_points(&fixture, 2), 0);
     }
+
+    // Before the 15th minute, a player needs at least 10 BPS to be projected any bonus
+    #[test]
+    fn early_in_a_match_low_bps_gives_no_bonus() {
+        let fixture = fixture(10, &[(1, 12), (2, 8), (3, 7)]);
+
+        assert_eq!(compute_bonus_points(&fixture, 1), 3);
+        assert_eq!(compute_bonus_points(&fixture, 2), 0);
+        assert_eq!(compute_bonus_points(&fixture, 3), 0);
+    }
 }
