@@ -37,6 +37,10 @@ RUN useradd -m -u 1000 appuser
 COPY --from=builder --chown=appuser:appuser /draught-of-fpl /app/draught-of-fpl
 COPY --from=builder --chown=appuser:appuser /build/www /app/www
 
+# Folder for saved finished gameweeks. Docker copies its owner into a new named volume
+# mounted here, so appuser can write to the volume.
+RUN mkdir /app/cache && chown appuser:appuser /app/cache
+
 # Switch to non-root user
 USER appuser
 
@@ -47,6 +51,7 @@ ENV DOF_LOCAL_FETCH=false
 ENV DOF_LOCAL_URL=
 ENV DOF_ASSET_PATH=/app/www/vue
 ENV DOF_SERVER_PORT=80
+ENV DOF_CACHE_PATH=/app/cache
 
 # Run the application
 ENTRYPOINT ["/app/draught-of-fpl"]
