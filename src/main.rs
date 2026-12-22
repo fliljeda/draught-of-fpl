@@ -3,7 +3,7 @@ use std::sync::{Arc, RwLock};
 use axum::{
     extract::Path,
     extract::State,
-    http::{header, HeaderValue, StatusCode},
+    http::{header, HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
     routing::get,
     Json, Router,
@@ -182,9 +182,41 @@ async fn get_player(
     }
 }
 
-async fn get_table(State(state): State<AppState>) -> Response {
+// Before frontend files were served with Cache-Control: no-cache, browsers could reuse them
+// for days without asking the server, and after a deploy run a mix of old and new files. Every
+// page fetches /table as soon as it loads, whichever files it runs, so the first answer to a
+// browser empties its cache, and the next page load gets the current files. The cookie makes
+// this happen once per browser.
+const CACHE_CLEARED_COOKIE: &str = "frontend_cache_cleared=1";
+
+async fn get_table(State(state): State<AppState>, request_headers: HeaderMap) -> Response {
     match state.table.read() {
-        Ok(table) => Json(&*table).into_response(),
+        Ok(table) => {
+            let mut response = Json(&*table).into_response();
+            let cache_cleared = request_headers
+                .get_all(header::COOKIE)
+                .iter()
+                .any(|cookies| {
+                    cookies
+                        .to_str()
+                        .unwrap_or("")
+                        .contains(CACHE_CLEARED_COOKIE)
+                });
+            if !cache_cleared {
+                let headers = response.headers_mut();
+                headers.insert(
+                    header::HeaderName::from_static("clear-site-data"),
+                    HeaderValue::from_static("\"cache\""),
+                );
+                headers.insert(
+                    header::SET_COOKIE,
+                    HeaderValue::from_static(
+                        "frontend_cache_cleared=1; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly",
+                    ),
+                );
+            }
+            response
+        }
         Err(_) => (
             StatusCode::INTERNAL_SERVER_ERROR,
             "Error reading league table",
