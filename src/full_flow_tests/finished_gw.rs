@@ -751,6 +751,31 @@ fn frontend_files_must_be_checked_with_the_server_before_reuse() {
 }
 
 #[test]
+fn table_empties_the_browser_cache_on_the_first_request_from_a_browser() {
+    let (status, headers, _) = get_with_headers("2026-10-31-gw8-finished-gw", "/table");
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers["clear-site-data"], "\"cache\"");
+    assert_eq!(
+        headers["set-cookie"],
+        "frontend_cache_cleared=1; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly"
+    );
+}
+
+#[test]
+fn table_leaves_the_browser_cache_alone_once_it_was_emptied() {
+    let request = Request::get("/table")
+        .header("cookie", "frontend_cache_cleared=1")
+        .body(Body::empty())
+        .unwrap();
+    let (status, headers, _) = send("2026-10-31-gw8-finished-gw", request);
+
+    assert_eq!(status, StatusCode::OK);
+    assert!(!headers.contains_key("clear-site-data"));
+    assert!(!headers.contains_key("set-cookie"));
+}
+
+#[test]
 fn table_is_gzipped_for_browsers_that_accept_it() {
     let request = Request::get("/table")
         .header("accept-encoding", "gzip")
