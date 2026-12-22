@@ -378,7 +378,8 @@ app.component('player-source-icons', {
 app.component('fixture-tag', {
   // The next fixture that is not over, or the last one, as "NEW – EVE" with the home club first
   // and the player's club in bold. A pill on the right shows the score, green while the fixture
-  // is live, or "–" before kickoff. "+1" is added in a double gameweek.
+  // is live, or before kickoff the time until it (2d, 13h, 36m), or "–" when that is unknown.
+  // "+1" is added in a double gameweek.
   props: { player: Object },
   computed: {
     fixture() {
@@ -392,7 +393,10 @@ app.component('fixture-tag', {
       return this.fixture.is_home ? this.fixture.opponent_short_name : this.player.team.short_name;
     },
     score() {
-      if (!this.fixture.started || this.fixture.home_score === null || this.fixture.away_score === null) {
+      if (!this.fixture.started) {
+        return this.timeUntilKickoff() || '–';
+      }
+      if (this.fixture.home_score === null || this.fixture.away_score === null) {
         return '–';
       }
       return this.fixture.home_score + '–' + this.fixture.away_score;
@@ -407,14 +411,34 @@ app.component('fixture-tag', {
       return 'fixture-status-upcoming';
     }
   },
+  methods: {
+    timeUntilKickoff() {
+      if (!this.fixture.kickoff_time) {
+        return '';
+      }
+      const minutes = Math.floor((new Date(this.fixture.kickoff_time) - Date.now()) / 60000);
+      if (minutes < 0) {
+        return '';
+      }
+      if (minutes >= 24 * 60) {
+        return Math.floor(minutes / (24 * 60)) + 'd';
+      }
+      if (minutes >= 60) {
+        return Math.floor(minutes / 60) + 'h';
+      }
+      return minutes + 'm';
+    }
+  },
+  // The clubs and the pill have fixed widths, so they line up from row to row. "+1" comes first,
+  // where it doesn't push them out of line.
   template: `<span v-if="fixture" class="fixture-tag">
+    <span v-if="player.fixtures.length > 1" class="fixture-faded">+{{ player.fixtures.length - 1 }}</span>
     <span class="fixture-clubs">
-      <span :class="fixture.is_home ? 'fixture-players-club' : 'fixture-faded'">{{ homeClub }}</span>
+      <span class="fixture-home-club" :class="fixture.is_home ? 'fixture-players-club' : 'fixture-faded'">{{ homeClub }}</span>
       <span class="fixture-faded">–</span>
-      <span :class="fixture.is_home ? 'fixture-faded' : 'fixture-players-club'">{{ awayClub }}</span>
+      <span class="fixture-away-club" :class="fixture.is_home ? 'fixture-faded' : 'fixture-players-club'">{{ awayClub }}</span>
     </span>
     <span class="fixture-status" :class="scoreClass">{{ score }}</span>
-    <span v-if="player.fixtures.length > 1" class="fixture-faded">+{{ player.fixtures.length - 1 }}</span>
   </span>`
 });
 
