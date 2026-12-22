@@ -416,8 +416,21 @@ body {
   white-space: nowrap;
 }
 
-.fixture-opponent {
+.fixture-clubs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.fixture-faded {
   opacity: 0.6;
+}
+
+.fixture-players-club {
+  font-weight: 700;
+}
+
+.fixture-winner {
+  color: #2f8f4e;
 }
 
 .fixture-status {
@@ -435,11 +448,6 @@ body {
 .fixture-status-upcoming {
   background-color: #d3dde8;
   color: #3d5a78;
-}
-
-.fixture-status-finished {
-  background-color: #cbc5bb;
-  color: #6e6860;
 }
 
 .player-fixtures {
