@@ -208,7 +208,7 @@ teamCard = {
     <div class="team-card" >
       <div>
         <div class="row-container team-header-row">
-          <div>
+          <div class="team-title">
             <div class="team-name"> {{ team.team_name }} </div>
             <div class="team-owner"> {{ team.owner_name }} </div>
           </div>
