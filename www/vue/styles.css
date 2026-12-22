@@ -457,6 +457,11 @@ body {
   font-size: 1.75rem;
 }
 
+.team-owner {
+  font-size: 0.95rem;
+  opacity: 0.6;
+}
+
 .team-points {
   font-size: 2rem;
   margin-left: auto;
