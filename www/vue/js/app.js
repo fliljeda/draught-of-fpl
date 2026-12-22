@@ -376,17 +376,42 @@ app.component('player-source-icons', {
 });
 
 app.component('fixture-tag', {
-  // The next fixture that is not over, or the last one: "EVE (H)" and a status pill with LIVE,
-  // the time until kickoff (2d, 13h, 36m) or FT, plus "+1" in a double gameweek
+  // The next fixture that is not over, or the last one, as "NEW – EVE" with the home club first,
+  // or with the score once it has started: "NEW 2–1 EVE". The player's club is bold and, at full
+  // time, the winner green. A status pill shows LIVE or the time until kickoff (2d, 13h, 36m),
+  // and "+1" is added in a double gameweek.
   props: { player: Object },
   computed: {
     fixture() {
       const fixtures = this.player.fixtures;
       return fixtures.find(f => !f.finished) || fixtures[fixtures.length - 1];
     },
+    homeClub() {
+      return this.fixture.is_home ? this.player.team.short_name : this.fixture.opponent_short_name;
+    },
+    awayClub() {
+      return this.fixture.is_home ? this.fixture.opponent_short_name : this.player.team.short_name;
+    },
+    hasScore() {
+      return this.fixture.home_score !== null && this.fixture.away_score !== null;
+    },
+    // "home", "away", or null before full time and in a draw
+    winner() {
+      if (!this.fixture.finished || !this.hasScore) {
+        return null;
+      }
+      if (this.fixture.home_score > this.fixture.away_score) {
+        return 'home';
+      }
+      if (this.fixture.away_score > this.fixture.home_score) {
+        return 'away';
+      }
+      return null;
+    },
+    // The score shows that the fixture is over, so it needs no FT pill
     status() {
       if (this.fixture.finished) {
-        return { text: 'FT', class: 'fixture-status-finished' };
+        return { text: '', class: '' };
       }
       if (this.fixture.started) {
         return { text: 'LIVE', class: 'fixture-status-live' };
@@ -395,6 +420,14 @@ app.component('fixture-tag', {
     }
   },
   methods: {
+    clubClass(side) {
+      const isPlayersClub = (side === 'home') === this.fixture.is_home;
+      return {
+        'fixture-players-club': isPlayersClub,
+        'fixture-winner': this.winner === side,
+        'fixture-faded': !isPlayersClub && this.winner !== side
+      };
+    },
     timeUntilKickoff() {
       if (!this.fixture.kickoff_time) {
         return '';
@@ -413,9 +446,14 @@ app.component('fixture-tag', {
     }
   },
   template: `<span v-if="fixture" class="fixture-tag">
-    <span class="fixture-opponent">{{ fixture.opponent_short_name }} ({{ fixture.is_home ? 'H' : 'A' }})</span>
+    <span class="fixture-clubs">
+      <span :class="clubClass('home')">{{ homeClub }}</span>
+      <span v-if="hasScore">{{ fixture.home_score }}–{{ fixture.away_score }}</span>
+      <span v-else class="fixture-faded">–</span>
+      <span :class="clubClass('away')">{{ awayClub }}</span>
+    </span>
     <span v-if="status.text" class="fixture-status" :class="status.class">{{ status.text }}</span>
-    <span v-if="player.fixtures.length > 1" class="fixture-opponent">+{{ player.fixtures.length - 1 }}</span>
+    <span v-if="player.fixtures.length > 1" class="fixture-faded">+{{ player.fixtures.length - 1 }}</span>
   </span>`
 });
 
