@@ -421,6 +421,15 @@ body {
   gap: 0.25rem;
 }
 
+.fixture-home-club {
+  width: 1.9rem;
+  text-align: right;
+}
+
+.fixture-away-club {
+  width: 1.9rem;
+}
+
 .fixture-faded {
   opacity: 0.6;
 }
@@ -430,10 +439,14 @@ body {
 }
 
 .fixture-status {
+  min-width: 2rem;
+  box-sizing: border-box;
   padding: 0.05rem 0.35rem;
   border-radius: 0.3rem;
   font-size: 0.7rem;
   font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .fixture-status-live {
