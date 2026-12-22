@@ -450,6 +450,11 @@ body {
   color: #3d5a78;
 }
 
+.fixture-status-finished {
+  background-color: #cbc5bb;
+  color: #6e6860;
+}
+
 .player-fixtures {
   padding: 0.3rem 0;
   font-size: 0.85rem;

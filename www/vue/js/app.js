@@ -376,10 +376,10 @@ app.component('player-source-icons', {
 });
 
 app.component('fixture-tag', {
-  // The next fixture that is not over, or the last one, as "NEW – EVE" with the home club first,
-  // or with the score once it has started: "NEW 2–1 EVE". The player's club is bold and, at full
-  // time, the winner green. A status pill shows LIVE or the time until kickoff (2d, 13h, 36m),
-  // and "+1" is added in a double gameweek.
+  // The next fixture that is not over, or the last one, as "NEW – EVE" with the home club first.
+  // The player's club is bold and, at full time, the winner green. A pill on the right shows the
+  // time until kickoff (2d, 13h, 36m), the live score in green or the final score, and "+1" is
+  // added in a double gameweek.
   props: { player: Object },
   computed: {
     fixture() {
@@ -408,13 +408,13 @@ app.component('fixture-tag', {
       }
       return null;
     },
-    // The score shows that the fixture is over, so it needs no FT pill
     status() {
+      const score = this.hasScore ? this.fixture.home_score + '–' + this.fixture.away_score : '';
       if (this.fixture.finished) {
-        return { text: '', class: '' };
+        return { text: score, class: 'fixture-status-finished' };
       }
       if (this.fixture.started) {
-        return { text: 'LIVE', class: 'fixture-status-live' };
+        return { text: score || 'LIVE', class: 'fixture-status-live' };
       }
       return { text: this.timeUntilKickoff(), class: 'fixture-status-upcoming' };
     }
@@ -448,8 +448,7 @@ app.component('fixture-tag', {
   template: `<span v-if="fixture" class="fixture-tag">
     <span class="fixture-clubs">
       <span :class="clubClass('home')">{{ homeClub }}</span>
-      <span v-if="hasScore">{{ fixture.home_score }}–{{ fixture.away_score }}</span>
-      <span v-else class="fixture-faded">–</span>
+      <span class="fixture-faded">–</span>
       <span :class="clubClass('away')">{{ awayClub }}</span>
     </span>
     <span v-if="status.text" class="fixture-status" :class="status.class">{{ status.text }}</span>
