@@ -144,7 +144,6 @@ fn build_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
     let team_code = entry_id;
     let players = build_players(endpoints, entry_id);
 
-    let owner_name = propcomp::get_team_owner_name(endpoints, entry_id);
     let team_name = propcomp::get_team_name(endpoints, entry_id);
 
     let gw_points = players
@@ -164,7 +163,6 @@ fn build_league_entry(endpoints: &FplEndpoints, entry_id: u32) -> TableEntry {
 
     TableEntry {
         team_code,
-        owner_name,
         team_name,
         total_points,
         total_projected_points,

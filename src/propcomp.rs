@@ -212,12 +212,6 @@ pub fn get_team_name(endpoints: &FplEndpoints, entry_id: u32) -> String {
     })
 }
 
-pub fn get_team_owner_name(endpoints: &FplEndpoints, entry_id: u32) -> String {
-    read_team_info(endpoints, entry_id, "<Team Owner Unknown>", |entry| {
-        format!("{} {}", entry.player_first_name, entry.player_last_name)
-    })
-}
-
 // A value read from a team's info, or the placeholder if the team's info is missing
 fn read_team_info(
     endpoints: &FplEndpoints,
