@@ -245,38 +245,21 @@ teamCard = {
             @keydown.space.prevent="togglePlayer(player)"
           >
 
-            <div class="row-container">
-              <div v-if="player.play_status.type == 'playing'" class="row-container">
-                <img v-bind:title="player.team.name" class="shirt" v-bind:src="getShirtUrl(player)" />
-                <div class="player-name">
-                  {{ player.display_name }}:
-                </div>
-
-                <span class="dot" :class="getPointsStatusColorClass(player)">{{ getPlayerPointsString(player) }}</span>
-                <player-source-icons :player="player"></player-source-icons>
-
+            <!-- A subbed-off starter's row shows the player who came on, with who went off under the name -->
+            <div class="lineup-row">
+              <span class="lineup-shirt">
+                <img :title="rowPlayer(player).team.name" class="shirt" :src="getShirtUrl(rowPlayer(player))" />
+                <svg v-if="player.play_status.type == 'subbed_off'" class="sub-badge" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                  <circle cx="6" cy="6" r="6" />
+                  <path d="M4 8.5V3.5M2.5 5 4 3.5 5.5 5M8 3.5v5M6.5 7 8 8.5 9.5 7" />
+                </svg>
+              </span>
+              <div class="player-name">
+                <span class="player-name-text">{{ rowPlayer(player).display_name }}:</span>
+                <span v-if="player.play_status.type == 'subbed_off'" class="sub-for">for {{ player.display_name }}</span>
               </div>
-              <div v-else class="row-container">
-                <div v-if="player.play_status.type == 'subbed_off'" class="row-container subbed-row">
-
-                  <div class="row-container subbed-off-player">
-                    <img v-bind:title="player.team.name" class="shirt-small" v-bind:src="getShirtUrl(player)" />
-                    <div class="subbed-off-name"> {{ player.display_name }} </div>
-                  </div>
-
-                  <div class="sub-arrow"> -> </div>
-
-                  <div class="row-container">
-                    <img v-bind:title="getSubbedWith(player).team.name" class="shirt" v-bind:src="getShirtUrl(getSubbedWith(player))" />
-                    <div class="player-name">
-                      {{ getSubbedWith(player).display_name }}:
-                    </div>
-                    <span class="dot" :class="getPointsStatusColorClass(getSubbedWith(player))">{{ getPlayerPointsString(getSubbedWith(player)) }}</span>
-                <player-source-icons :player="getSubbedWith(player)"></player-source-icons>
-                  </div>
-                </div>
-              </div>
-
+              <span class="dot" :class="getPointsStatusColorClass(rowPlayer(player))">{{ getPlayerPointsString(rowPlayer(player)) }}</span>
+              <player-source-icons :player="rowPlayer(player)"></player-source-icons>
               <fixture-tag :player="rowPlayer(player)"></fixture-tag>
             </div>
 
