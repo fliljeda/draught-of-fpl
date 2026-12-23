@@ -43,9 +43,6 @@ pub struct TableEntry {
     // List of objects containing simple information about the projected points
     pub projected_points_explanation: Vec<ProjectedPointsExplanation>,
 
-    // Name of the owner of the FPL team
-    pub owner_name: String,
-
     // Array containing detailed information of each player
     pub players: Vec<TablePlayer>,
 
