@@ -416,60 +416,60 @@ body {
 .fixture-tag {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.25rem;
   margin-left: auto;
   padding-left: 0.5rem;
   align-self: center;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   white-space: nowrap;
 }
 
-.fixture-clubs {
+.fixture-chip {
   display: flex;
-  gap: 0.25rem;
+  align-items: center;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.3rem;
 }
 
 .fixture-home-club {
-  width: 1.9rem;
+  width: 1.75rem;
   text-align: right;
 }
 
 .fixture-away-club {
-  width: 1.9rem;
+  width: 1.75rem;
+}
+
+.fixture-score {
+  min-width: 2.2rem;
+  padding: 0 0.25rem;
+  box-sizing: border-box;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .fixture-faded {
-  opacity: 0.6;
+  opacity: 0.65;
 }
 
 .fixture-players-club {
   font-weight: 700;
 }
 
-.fixture-status {
-  min-width: 2rem;
-  box-sizing: border-box;
-  padding: 0.05rem 0.35rem;
-  border-radius: 0.3rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.fixture-status-live {
+.fixture-chip-live {
   background-color: #2f8f4e;
   color: #ffffff;
 }
 
-.fixture-status-upcoming {
+.fixture-chip-upcoming {
   background-color: #d3dde8;
   color: #3d5a78;
 }
 
-.fixture-status-finished {
+.fixture-chip-finished {
   background-color: #cbc5bb;
-  color: #6e6860;
+  color: #4b463f;
 }
 
 .player-fixtures {

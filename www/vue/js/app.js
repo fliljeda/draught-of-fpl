@@ -376,10 +376,10 @@ app.component('player-source-icons', {
 });
 
 app.component('fixture-tag', {
-  // The next fixture that is not over, or the last one, as "NEW – EVE" with the home club first
-  // and the player's club in bold. A pill on the right shows the score, green while the fixture
-  // is live, or before kickoff the time until it (2d, 13h, 36m), or "–" when that is unknown.
-  // "+1" is added in a double gameweek.
+  // The next fixture that is not over, or the last one, as a scoreline chip: "NEW 2–1 EVE" with
+  // the home club first and the player's club in bold. Before kickoff the middle shows the time
+  // until it (2d, 13h, 36m), or "–" when that is unknown. The chip is grey when the fixture is
+  // over, green while it is live and blue before kickoff. "+1" is added in a double gameweek.
   props: { player: Object },
   computed: {
     fixture() {
@@ -401,14 +401,14 @@ app.component('fixture-tag', {
       }
       return this.fixture.home_score + '–' + this.fixture.away_score;
     },
-    scoreClass() {
+    chipClass() {
       if (this.fixture.finished) {
-        return 'fixture-status-finished';
+        return 'fixture-chip-finished';
       }
       if (this.fixture.started) {
-        return 'fixture-status-live';
+        return 'fixture-chip-live';
       }
-      return 'fixture-status-upcoming';
+      return 'fixture-chip-upcoming';
     }
   },
   methods: {
@@ -429,16 +429,15 @@ app.component('fixture-tag', {
       return minutes + 'm';
     }
   },
-  // The clubs and the pill have fixed widths, so they line up from row to row. "+1" comes first,
-  // where it doesn't push them out of line.
+  // The clubs and the score have fixed widths, so the chips line up from row to row. "+1" comes
+  // first, where it doesn't push them out of line.
   template: `<span v-if="fixture" class="fixture-tag">
     <span v-if="player.fixtures.length > 1" class="fixture-faded">+{{ player.fixtures.length - 1 }}</span>
-    <span class="fixture-clubs">
+    <span class="fixture-chip" :class="chipClass">
       <span class="fixture-home-club" :class="fixture.is_home ? 'fixture-players-club' : 'fixture-faded'">{{ homeClub }}</span>
-      <span class="fixture-faded">–</span>
+      <span class="fixture-score">{{ score }}</span>
       <span class="fixture-away-club" :class="fixture.is_home ? 'fixture-faded' : 'fixture-players-club'">{{ awayClub }}</span>
     </span>
-    <span class="fixture-status" :class="scoreClass">{{ score }}</span>
   </span>`
 });
 
