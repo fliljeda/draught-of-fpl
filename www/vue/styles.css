@@ -92,7 +92,16 @@ body {
   --player-surface: #e7e0d6;
   max-width: 700px;
   background-color: rgb(219, 210, 197);
-  padding: 0.5rem;
+  padding: 0.7rem 0.65rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(60, 50, 30, 0.12), 0 2px 8px rgba(60, 50, 30, 0.06);
+}
+
+/* A faint line between rows makes it easier to follow a row across to its fixture */
+.team-player + .team-player .lineup-player,
+.bench-list > div + div .bench-player-row {
+  border-top: 1px solid rgba(82, 81, 81, 0.09);
+  border-radius: 0;
 }
 
 .center {
@@ -283,6 +292,7 @@ body {
   align-items: center;
   flex-wrap: wrap;
   column-gap: 0.65rem;
+  margin: 0.1rem 0 0.35rem;
 }
 
 .bench-disclosure {
@@ -487,16 +497,20 @@ body {
 }
 
 .team-name {
-  font-size: 1.75rem;
+  font-size: 1.45rem;
+  font-weight: 600;
 }
 
 .team-points {
-  font-size: 2rem;
+  font-size: 1.6rem;
+  font-weight: 600;
   margin-left: auto;
 }
 
+/* Quieter than the team name and total, so the eye goes to those first */
 .team-gameweek {
-  font-size: 1.4rem;
+  font-size: 0.9rem;
+  opacity: 0.75;
 }
 
 .team-player,
