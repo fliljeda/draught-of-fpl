@@ -506,31 +506,52 @@ body {
   height: 1.5rem;
 }
 
-.shirt-small {
-  width: 0.8rem;
-  height: 1rem;
-}
-
 .player-name {
   margin: auto 2px;
   white-space: nowrap;
 }
 
-.subbed-row {
-  margin: auto 0px;
+.lineup-row {
+  display: flex;
+  align-items: center;
 }
 
-.subbed-off-player {
-  opacity: 0.8;
+.lineup-shirt {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
 }
 
-.subbed-off-name {
-  margin: auto 1px;
-  font-size: 0.8rem;
+/* A green swap badge on the shirt of a player who came on */
+.sub-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 11px;
+  height: 11px;
 }
 
-.sub-arrow {
-  margin: auto 1px;
+.sub-badge circle {
+  fill: #2f8f4e;
+}
+
+.sub-badge path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lineup-row .player-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.sub-for {
+  font-size: 0.66rem;
+  opacity: 0.65;
 }
 
 .point-source-icon-slot {
