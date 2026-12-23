@@ -110,6 +110,9 @@ body {
 }
 
 .dot {
+  flex: 0 0 auto;
+  min-width: 1.2rem;
+  text-align: center;
   padding: 0.05rem 0.35rem;
   margin: 0.1rem 0;
   border-radius: 20%;
@@ -331,11 +334,12 @@ body {
   border-top: 1px solid rgba(82, 81, 81, 0.18);
 }
 
+/* Spaced like a lineup row, so the bench columns line up with the lineup's */
 .bench-player-row {
-  width: 100%;
+  width: calc(100% + 0.4rem);
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  margin: 0 -0.2rem;
   padding: 0.1rem 0.2rem;
   border: 0;
   border-radius: 0.3rem;
@@ -360,7 +364,7 @@ body {
 }
 
 .bench-player-name {
-  min-width: 0;
+  margin: auto 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -373,7 +377,6 @@ body {
 
 .bench-player-row > .player-source-icons {
   min-width: 0;
-  margin-left: 0;
   justify-content: flex-start;
 }
 
@@ -547,6 +550,28 @@ body {
   display: flex;
   flex-direction: column;
   line-height: 1.1;
+}
+
+/* Names get a fixed width, so the points line up from row to row. A long name ends in "…";
+   the full name is in the player details. */
+.lineup-row .player-name,
+.bench-player-name {
+  flex: 0 0 auto;
+  width: 5rem;
+}
+
+/* Wider screens have room for whole names */
+@media (min-width: 521px) {
+  .lineup-row .player-name,
+  .bench-player-name {
+    width: 9rem;
+  }
+}
+
+.player-name-text,
+.sub-for {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sub-for {
