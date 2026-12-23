@@ -255,7 +255,7 @@ teamCard = {
                 </svg>
               </span>
               <div class="player-name">
-                <span class="player-name-text">{{ rowPlayer(player).display_name }}:</span>
+                <span class="player-name-text">{{ rowPlayer(player).display_name }}</span>
                 <span v-if="player.play_status.type == 'subbed_off'" class="sub-for">for {{ player.display_name }}</span>
               </div>
               <span class="dot" :class="getPointsStatusColorClass(rowPlayer(player))">{{ getPlayerPointsString(rowPlayer(player)) }}</span>
