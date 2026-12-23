@@ -81,6 +81,26 @@ fn bonus_points_per_team() {
 }
 
 #[test]
+fn defensive_contribution_points_per_team() {
+    expect_statistic("defensive_contribution", TEAM_1, 16);
+    expect_statistic("defensive_contribution", TEAM_2, 14);
+    expect_statistic("defensive_contribution", TEAM_3, 12);
+    expect_statistic("defensive_contribution", TEAM_4, 20);
+    expect_statistic("defensive_contribution", TEAM_5, 16);
+    expect_statistic("defensive_contribution", TEAM_6, 18);
+}
+
+#[test]
+fn clean_sheet_points_per_team() {
+    expect_statistic("clean_sheets", TEAM_1, 64);
+    expect_statistic("clean_sheets", TEAM_2, 71);
+    expect_statistic("clean_sheets", TEAM_3, 53);
+    expect_statistic("clean_sheets", TEAM_4, 37);
+    expect_statistic("clean_sheets", TEAM_5, 48);
+    expect_statistic("clean_sheets", TEAM_6, 67);
+}
+
+#[test]
 fn yellow_cards_per_team() {
     expect_statistic("yellow_cards", TEAM_1, 14);
     expect_statistic("yellow_cards", TEAM_2, 16);

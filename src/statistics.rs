@@ -26,7 +26,7 @@ enum Players {
     Benched,
 }
 
-const PLAYER_STATISTICS: [PlayerStatistic; 8] = [
+const PLAYER_STATISTICS: [PlayerStatistic; 10] = [
     PlayerStatistic {
         id: "goals_scored",
         name: "Goals",
@@ -44,6 +44,19 @@ const PLAYER_STATISTICS: [PlayerStatistic; 8] = [
         name: "Bonus points",
         players: Players::Counted,
         value: |player| player.stats.bonus.unwrap_or(0),
+    },
+    PlayerStatistic {
+        id: "defensive_contribution",
+        name: "Def. contribution",
+        players: Players::Counted,
+        value: |player| get_points_from(player, "defensive_contribution"),
+    },
+    // Points rather than clean sheets, since a clean sheet is worth more to a defender
+    PlayerStatistic {
+        id: "clean_sheets",
+        name: "Clean sheet points",
+        players: Players::Counted,
+        value: |player| get_points_from(player, "clean_sheets"),
     },
     PlayerStatistic {
         id: "yellow_cards",
@@ -79,6 +92,18 @@ const PLAYER_STATISTICS: [PlayerStatistic; 8] = [
         value: |player| player.stats.total_points,
     },
 ];
+
+// The points a player got from one kind of point source, such as "clean_sheets", in all their
+// fixtures of the gameweek
+fn get_points_from(player: &LiveElement, stat: &str) -> i32 {
+    player
+        .explain
+        .iter()
+        .flat_map(|fixture| &fixture.0)
+        .filter(|point| point.stat == stat)
+        .map(|point| point.points)
+        .sum()
+}
 
 pub fn build_statistics(endpoints: &FplEndpoints, history: &History) -> Statistics {
     let current = get_current_gameweek(endpoints, history);
@@ -229,6 +254,22 @@ mod tests {
             compute_team_value(&gameweek, TEAM, &BENCHED_YELLOW_CARDS),
             2
         );
+    }
+
+    // A double gameweek with a clean sheet in both fixtures, and a goal that is not added
+    #[test]
+    fn points_from_one_kind_of_point_source_are_added_up_over_all_fixtures() {
+        let player = json!({
+            "explain": [
+                [[{ "name": "Clean sheets", "points": 4, "value": 1, "stat": "clean_sheets" },
+                  { "name": "Goals scored", "points": 6, "value": 1, "stat": "goals_scored" }], 10],
+                [[{ "name": "Clean sheets", "points": 4, "value": 1, "stat": "clean_sheets" }], 11],
+            ],
+            "stats": { "minutes": 180, "bps": 0, "total_points": 14 },
+        });
+        let player: LiveElement = serde_json::from_value(player).unwrap();
+
+        assert_eq!(get_points_from(&player, "clean_sheets"), 8);
     }
 
     #[test]
