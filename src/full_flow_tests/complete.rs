@@ -2,8 +2,8 @@
 // kickoff. Statistics count the finished gameweeks from the history and GW 9 from the live data.
 //
 // The values were counted by hand from the snapshot files: per gameweek, the starting XI with
-// FPL's subs for the cards and penalties missed, and the other picked players for the points on
-// the bench.
+// FPL's subs for everything but the points on the bench, which come from the other picked
+// players.
 
 use std::sync::LazyLock;
 
@@ -48,6 +48,36 @@ fn finished_gameweeks_and_the_current_one_are_counted() {
 #[test]
 fn yellow_cards_statistic_has_a_name_for_the_gui() {
     assert_eq!(statistic("yellow_cards")["name"], "Yellow");
+}
+
+#[test]
+fn goals_per_team() {
+    expect_statistic("goals_scored", TEAM_1, 11);
+    expect_statistic("goals_scored", TEAM_2, 14);
+    expect_statistic("goals_scored", TEAM_3, 17);
+    expect_statistic("goals_scored", TEAM_4, 14);
+    expect_statistic("goals_scored", TEAM_5, 16);
+    expect_statistic("goals_scored", TEAM_6, 10);
+}
+
+#[test]
+fn assists_per_team() {
+    expect_statistic("assists", TEAM_1, 14);
+    expect_statistic("assists", TEAM_2, 17);
+    expect_statistic("assists", TEAM_3, 8);
+    expect_statistic("assists", TEAM_4, 11);
+    expect_statistic("assists", TEAM_5, 13);
+    expect_statistic("assists", TEAM_6, 14);
+}
+
+#[test]
+fn bonus_points_per_team() {
+    expect_statistic("bonus", TEAM_1, 25);
+    expect_statistic("bonus", TEAM_2, 35);
+    expect_statistic("bonus", TEAM_3, 32);
+    expect_statistic("bonus", TEAM_4, 34);
+    expect_statistic("bonus", TEAM_5, 42);
+    expect_statistic("bonus", TEAM_6, 39);
 }
 
 #[test]
