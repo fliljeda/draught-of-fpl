@@ -44,6 +44,7 @@
             <nav v-if="teams.length" class="view-tabs">
                 <button type="button" :class="{ active: view === 'table' }" @click="showView('table')">Table</button>
                 <button type="button" :class="{ active: view === 'statistics' }" @click="showView('statistics')">Statistics</button>
+                <button type="button" :class="{ active: view === 'interpretation' }" @click="showView('interpretation')">Interpretation</button>
             </nav>
             <!-- v-show keeps the team cards' open players and benches when switching views -->
             <div v-show="view === 'table'" id="card-holder">
@@ -57,6 +58,11 @@
                         :statistic="statistic" :gameweeks="statistics.gameweeks">
                     </statistic-card>
                 </template>
+            </div>
+            <!-- v-if stops the film when switching views -->
+            <div v-if="view === 'interpretation'" id="interpretation-holder">
+                <video src="https://bananasfromwork.com/film/interpretation-1.mp4"
+                    poster="https://bananasfromwork.com/film/interpretation-1.jpg" controls playsinline preload="none"></video>
             </div>
         </div>
     </div>
