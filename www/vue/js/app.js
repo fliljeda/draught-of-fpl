@@ -41,7 +41,7 @@ const app = Vue.createApp({
     return {
       table: {},
       teams: [],
-      // "table" or "statistics"
+      // "table", "statistics" or "interpretation"
       view: "table",
       // Fetched when the statistics view is first opened, then refreshed while it is shown
       statistics: null

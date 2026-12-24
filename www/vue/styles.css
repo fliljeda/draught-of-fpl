@@ -622,7 +622,7 @@ body {
   display: inline-block;
 }
 
-/* Tabs between the league table and the statistics: quiet, but visible */
+/* Tabs between the views: quiet, but visible */
 .view-tabs {
   display: flex;
   justify-content: center;
@@ -653,6 +653,14 @@ body {
 
 .statistics-message {
   text-align: center;
+}
+
+/* The film is upright: as wide as the page on phones, and never taller than the screen */
+#interpretation-holder video {
+  display: block;
+  aspect-ratio: 9 / 16;
+  width: min(100%, 700px, calc(85vh * 9 / 16));
+  margin: 0.75rem auto;
 }
 
 /* The margin is set together with .team-card's, so both shrink the same on phones */
