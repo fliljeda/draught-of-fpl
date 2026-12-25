@@ -40,7 +40,7 @@
     </div>
     <div>
         <!-- The Vue app-->
-        <div id="app">
+        <div id="app" v-cloak>
             <nav v-if="teams.length" class="view-tabs">
                 <button type="button" :class="{ active: view === 'table' }" @click="showView('table')">Table</button>
                 <button type="button" :class="{ active: view === 'statistics' }" @click="showView('statistics')">Statistics</button>
