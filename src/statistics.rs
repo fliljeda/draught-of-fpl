@@ -26,7 +26,7 @@ enum Players {
     Benched,
 }
 
-const PLAYER_STATISTICS: [PlayerStatistic; 10] = [
+const PLAYER_STATISTICS: [PlayerStatistic; 11] = [
     PlayerStatistic {
         id: "goals_scored",
         name: "Goals",
@@ -44,6 +44,12 @@ const PLAYER_STATISTICS: [PlayerStatistic; 10] = [
         name: "Bonus points",
         players: Players::Counted,
         value: |player| player.stats.bonus.unwrap_or(0),
+    },
+    PlayerStatistic {
+        id: "one_pointers",
+        name: "One Pointers",
+        players: Players::Counted,
+        value: compute_one_pointer,
     },
     PlayerStatistic {
         id: "defensive_contribution",
@@ -103,6 +109,16 @@ fn get_points_from(player: &LiveElement, stat: &str) -> i32 {
         .filter(|point| point.stat == stat)
         .map(|point| point.points)
         .sum()
+}
+
+// One point, or no points with a yellow card, counts as one "One Pointer"
+fn compute_one_pointer(player: &LiveElement) -> i32 {
+    let points = player.stats.total_points;
+    if points == 1 || (points == 0 && player.stats.yellow_cards.unwrap_or(0) > 0) {
+        1
+    } else {
+        0
+    }
 }
 
 pub fn build_statistics(endpoints: &FplEndpoints, history: &History) -> Statistics {
@@ -236,6 +252,19 @@ mod tests {
         value: |player| player.stats.yellow_cards.unwrap_or(0),
     };
 
+    fn player_with_points(total_points: i32, yellow_cards: i32) -> LiveElement {
+        serde_json::from_value(json!({
+            "explain": [],
+            "stats": {
+                "minutes": 90,
+                "bps": 0,
+                "total_points": total_points,
+                "yellow_cards": yellow_cards,
+            }
+        }))
+        .unwrap()
+    }
+
     // Player 2 started, and player 12 came in for player 1. Player 1 was subbed off and player
     // 13 stayed on the bench, so their cards don't count.
     #[test]
@@ -254,6 +283,14 @@ mod tests {
             compute_team_value(&gameweek, TEAM, &BENCHED_YELLOW_CARDS),
             2
         );
+    }
+
+    #[test]
+    fn one_pointers_include_one_point_players_and_zero_point_bookings() {
+        assert_eq!(compute_one_pointer(&player_with_points(1, 0)), 1);
+        assert_eq!(compute_one_pointer(&player_with_points(0, 1)), 1);
+        assert_eq!(compute_one_pointer(&player_with_points(0, 0)), 0);
+        assert_eq!(compute_one_pointer(&player_with_points(2, 1)), 0);
     }
 
     // A double gameweek with a clean sheet in both fixtures, and a goal that is not added

@@ -81,6 +81,17 @@ fn bonus_points_per_team() {
 }
 
 #[test]
+fn one_pointers_per_team() {
+    assert_eq!(statistic("one_pointers")["name"], "One Pointers");
+    expect_statistic("one_pointers", TEAM_1, 16);
+    expect_statistic("one_pointers", TEAM_2, 19);
+    expect_statistic("one_pointers", TEAM_3, 24);
+    expect_statistic("one_pointers", TEAM_4, 23);
+    expect_statistic("one_pointers", TEAM_5, 19);
+    expect_statistic("one_pointers", TEAM_6, 22);
+}
+
+#[test]
 fn defensive_contribution_points_per_team() {
     expect_statistic("defensive_contribution", TEAM_1, 16);
     expect_statistic("defensive_contribution", TEAM_2, 14);
