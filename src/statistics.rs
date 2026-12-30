@@ -14,7 +14,7 @@ struct PlayerStatistic {
     id: &'static str,
     name: &'static str,
     players: Players,
-    value: fn(&LiveElement) -> i32,
+    value: fn(&LiveElement) -> f64,
 }
 
 // Which of a team's picked players a statistic adds up
@@ -26,55 +26,61 @@ enum Players {
     Benched,
 }
 
-const PLAYER_STATISTICS: [PlayerStatistic; 11] = [
+const PLAYER_STATISTICS: [PlayerStatistic; 12] = [
     PlayerStatistic {
         id: "goals_scored",
         name: "Goals",
         players: Players::Counted,
-        value: |player| player.stats.goals_scored.unwrap_or(0),
+        value: |player| player.stats.goals_scored.unwrap_or(0) as f64,
     },
     PlayerStatistic {
         id: "assists",
         name: "Assists",
         players: Players::Counted,
-        value: |player| player.stats.assists.unwrap_or(0),
+        value: |player| player.stats.assists.unwrap_or(0) as f64,
     },
     PlayerStatistic {
         id: "bonus",
         name: "Bonus points",
         players: Players::Counted,
-        value: |player| player.stats.bonus.unwrap_or(0),
+        value: |player| player.stats.bonus.unwrap_or(0) as f64,
     },
     PlayerStatistic {
         id: "one_pointers",
         name: "One Pointers",
         players: Players::Counted,
-        value: compute_one_pointer,
+        value: |player| compute_one_pointer(player) as f64,
+    },
+    PlayerStatistic {
+        id: "luck",
+        name: "Unluck (xG/xA diff)",
+        players: Players::Counted,
+        value: compute_luck,
     },
     PlayerStatistic {
         id: "defensive_contribution",
         name: "Def. contribution",
         players: Players::Counted,
-        value: |player| get_points_from(player, "defensive_contribution"),
+        value: |player| get_points_from(player, "defensive_contribution") as f64,
     },
     // Points rather than clean sheets, since a clean sheet is worth more to a defender
     PlayerStatistic {
         id: "clean_sheets",
         name: "Clean sheet points",
         players: Players::Counted,
-        value: |player| get_points_from(player, "clean_sheets"),
+        value: |player| get_points_from(player, "clean_sheets") as f64,
     },
     PlayerStatistic {
         id: "yellow_cards",
         name: "Yellow",
         players: Players::Counted,
-        value: |player| player.stats.yellow_cards.unwrap_or(0),
+        value: |player| player.stats.yellow_cards.unwrap_or(0) as f64,
     },
     PlayerStatistic {
         id: "red_cards",
         name: "Red",
         players: Players::Counted,
-        value: |player| player.stats.red_cards.unwrap_or(0),
+        value: |player| player.stats.red_cards.unwrap_or(0) as f64,
     },
     // A second yellow in a match gives a yellow and a red, so it counts as two cards
     PlayerStatistic {
@@ -82,20 +88,20 @@ const PLAYER_STATISTICS: [PlayerStatistic; 11] = [
         name: "Yellow + red",
         players: Players::Counted,
         value: |player| {
-            player.stats.yellow_cards.unwrap_or(0) + player.stats.red_cards.unwrap_or(0)
+            (player.stats.yellow_cards.unwrap_or(0) + player.stats.red_cards.unwrap_or(0)) as f64
         },
     },
     PlayerStatistic {
         id: "penalties_missed",
         name: "Penalties missed",
         players: Players::Counted,
-        value: |player| player.stats.penalties_missed.unwrap_or(0),
+        value: |player| player.stats.penalties_missed.unwrap_or(0) as f64,
     },
     PlayerStatistic {
         id: "bench_points",
         name: "Bench points",
         players: Players::Benched,
-        value: |player| player.stats.total_points,
+        value: |player| player.stats.total_points as f64,
     },
 ];
 
@@ -119,6 +125,13 @@ fn compute_one_pointer(player: &LiveElement) -> i32 {
     } else {
         0
     }
+}
+
+// Expected minus actual goals and assists, added together
+fn compute_luck(player: &LiveElement) -> f64 {
+    let stats = &player.stats;
+    (stats.expected_goals.unwrap_or(0.0) - stats.goals_scored.unwrap_or(0) as f64)
+        + (stats.expected_assists.unwrap_or(0.0) - stats.assists.unwrap_or(0) as f64)
 }
 
 pub fn build_statistics(endpoints: &FplEndpoints, history: &History) -> Statistics {
@@ -166,17 +179,27 @@ fn build_player_statistic(
         .details
         .league_entries
         .iter()
-        .map(|entry| StatisticTeam {
-            team_code: entry.entry_id,
-            team_name: propcomp::get_team_name(endpoints, entry.entry_id),
-            value: gameweeks
+        .map(|entry| {
+            let value = gameweeks
                 .iter()
                 .map(|(_, gameweek)| compute_team_value(gameweek, entry.entry_id, statistic))
-                .sum(),
+                .sum::<f64>();
+            // Expected goals and assists have two decimals; round away floating-point noise.
+            let value = (value * 100.0).round() / 100.0;
+            StatisticTeam {
+                team_code: entry.entry_id,
+                team_name: propcomp::get_team_name(endpoints, entry.entry_id),
+                value: value.into(),
+            }
         })
         .collect();
     // Highest first. Teams with the same value are ordered by name, so the order never jumps.
-    teams.sort_by(|a, b| b.value.cmp(&a.value).then(a.team_name.cmp(&b.team_name)));
+    teams.sort_by(|a, b| {
+        b.value
+            .as_f64()
+            .total_cmp(&a.value.as_f64())
+            .then(a.team_name.cmp(&b.team_name))
+    });
 
     Statistic {
         id: String::from(statistic.id),
@@ -186,9 +209,9 @@ fn build_player_statistic(
 }
 
 // Adds up the statistic's value over the team's players in the gameweek
-fn compute_team_value(gameweek: &Gameweek, entry_id: u32, statistic: &PlayerStatistic) -> i32 {
+fn compute_team_value(gameweek: &Gameweek, entry_id: u32, statistic: &PlayerStatistic) -> f64 {
     let Some(team_gw) = gameweek.teams_gws.get(&entry_id) else {
-        return 0;
+        return 0.0;
     };
     team_gw
         .picks
@@ -242,14 +265,14 @@ mod tests {
         id: "yellow_cards",
         name: "Yellow cards",
         players: Players::Counted,
-        value: |player| player.stats.yellow_cards.unwrap_or(0),
+        value: |player| player.stats.yellow_cards.unwrap_or(0) as f64,
     };
 
     const BENCHED_YELLOW_CARDS: PlayerStatistic = PlayerStatistic {
         id: "benched_yellow_cards",
         name: "Benched yellow cards",
         players: Players::Benched,
-        value: |player| player.stats.yellow_cards.unwrap_or(0),
+        value: |player| player.stats.yellow_cards.unwrap_or(0) as f64,
     };
 
     fn player_with_points(total_points: i32, yellow_cards: i32) -> LiveElement {
@@ -271,7 +294,7 @@ mod tests {
     fn only_players_whose_points_counted_are_added_up() {
         let gameweek = gameweek_with_yellows();
 
-        assert_eq!(compute_team_value(&gameweek, TEAM, &YELLOW_CARDS), 2);
+        assert_eq!(compute_team_value(&gameweek, TEAM, &YELLOW_CARDS), 2.0);
     }
 
     // Player 1 was subbed off and player 13 stayed on the bench
@@ -281,7 +304,7 @@ mod tests {
 
         assert_eq!(
             compute_team_value(&gameweek, TEAM, &BENCHED_YELLOW_CARDS),
-            2
+            2.0
         );
     }
 
@@ -291,6 +314,25 @@ mod tests {
         assert_eq!(compute_one_pointer(&player_with_points(0, 1)), 1);
         assert_eq!(compute_one_pointer(&player_with_points(0, 0)), 0);
         assert_eq!(compute_one_pointer(&player_with_points(2, 1)), 0);
+    }
+
+    #[test]
+    fn luck_combines_expected_and_actual_goals_and_assists() {
+        let player: LiveElement = serde_json::from_value(json!({
+            "explain": [],
+            "stats": {
+                "minutes": 90,
+                "bps": 0,
+                "total_points": 0,
+                "expected_goals": 1.25,
+                "expected_assists": 0.5,
+                "goals_scored": 1,
+                "assists": 1,
+            }
+        }))
+        .unwrap();
+
+        assert_eq!(compute_luck(&player), -0.25);
     }
 
     // A double gameweek with a clean sheet in both fixtures, and a goal that is not added
@@ -313,6 +355,6 @@ mod tests {
     fn team_without_picks_in_a_gameweek_counts_zero() {
         let gameweek = gameweek_with_yellows();
 
-        assert_eq!(compute_team_value(&gameweek, 99, &YELLOW_CARDS), 0);
+        assert_eq!(compute_team_value(&gameweek, 99, &YELLOW_CARDS), 0.0);
     }
 }

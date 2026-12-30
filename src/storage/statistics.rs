@@ -1,5 +1,33 @@
 use serde::{Deserialize, Serialize};
 
+// A statistic value is an integer for whole-number statistics and a float for fractional ones.
+// Untagged serialization keeps the existing JSON shape for both kinds.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
+#[serde(untagged)]
+pub enum StatisticValue {
+    Integer(i32),
+    Float(f64),
+}
+
+impl StatisticValue {
+    pub fn as_f64(&self) -> f64 {
+        match self {
+            Self::Integer(value) => *value as f64,
+            Self::Float(value) => *value,
+        }
+    }
+}
+
+impl From<f64> for StatisticValue {
+    fn from(value: f64) -> Self {
+        if value.fract() == 0.0 {
+            Self::Integer(value as i32)
+        } else {
+            Self::Float(value)
+        }
+    }
+}
+
 // The JSON contract of /statistics with the frontend. Each statistic has the same shape, so
 // the frontend can show a new one without changes.
 #[derive(Serialize, Deserialize, Debug)]
@@ -30,5 +58,5 @@ pub struct StatisticTeam {
 
     pub team_name: String,
 
-    pub value: i32,
+    pub value: StatisticValue,
 }
