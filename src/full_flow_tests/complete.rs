@@ -29,7 +29,7 @@ fn statistic(id: &str) -> &'static Value {
 }
 
 #[track_caller]
-fn expect_statistic(id: &str, team_name: &str, expected: i32) {
+fn expect_statistic(id: &str, team_name: &str, expected: impl Into<Value>) {
     let team = statistic(id)["teams"]
         .as_array()
         .unwrap()
@@ -37,7 +37,7 @@ fn expect_statistic(id: &str, team_name: &str, expected: i32) {
         .find(|team| team["team_name"] == team_name)
         .unwrap_or_else(|| panic!("{team_name} is not in {id}"));
 
-    assert_eq!(team["value"], expected, "{team_name}: {id}");
+    assert_eq!(team["value"], expected.into(), "{team_name}: {id}");
 }
 
 #[test]
@@ -89,6 +89,17 @@ fn one_pointers_per_team() {
     expect_statistic("one_pointers", TEAM_4, 23);
     expect_statistic("one_pointers", TEAM_5, 19);
     expect_statistic("one_pointers", TEAM_6, 22);
+}
+
+#[test]
+fn luck_per_team() {
+    assert_eq!(statistic("luck")["name"], "Unluck");
+    expect_statistic("luck", TEAM_1, -1.06);
+    expect_statistic("luck", TEAM_2, -6.93);
+    expect_statistic("luck", TEAM_3, -1.41);
+    expect_statistic("luck", TEAM_4, -3.71);
+    expect_statistic("luck", TEAM_5, -0.39);
+    expect_statistic("luck", TEAM_6, -4.84);
 }
 
 #[test]

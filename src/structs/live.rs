@@ -48,6 +48,8 @@ pub struct Stats {
     pub minutes: i32,
     pub goals_scored: Option<i32>,
     pub assists: Option<i32>,
+    pub expected_goals: Option<f64>,
+    pub expected_assists: Option<f64>,
     pub clean_sheets: Option<i32>,
     pub goals_conceded: Option<i32>,
     pub own_goals: Option<i32>,
