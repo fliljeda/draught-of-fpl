@@ -422,18 +422,33 @@ fn compute_play_status(players: &mut [TablePlayer]) {
         }
     }
 
+    // Include substitutions planned above when checking the playing statuses. The second pass
+    // must not fill spots while a position minimum is still unmet.
+    let playing_after_first_pass = |player: &TablePlayer| {
+        let subbed_out = subs.iter().any(|sub| sub.player_out == player.id);
+        let subbed_in = subs.iter().any(|sub| sub.player_in == player.id);
+        !subbed_out
+            && (subbed_in
+                || player.play_status == PlayStatus::Playing
+                || matches!(player.play_status, PlayStatus::SubbedIn { .. }))
+    };
+    let minimum_position_requirements_met =
+        position_requirements.iter().all(|(pos, min_required)| {
+            players
+                .iter()
+                .filter(|player| player.team_pos == *pos && playing_after_first_pass(player))
+                .count()
+                >= *min_required
+        });
+
     // Second priority: Fill remaining spots up to 11 players
     // Only process this after minimum position requirements are met
     let playing_outfield_count = players
         .iter()
-        .filter(|p| {
-            p.team_pos != Position::Gk
-                && (p.play_status == PlayStatus::Playing
-                    || matches!(p.play_status, PlayStatus::SubbedIn { .. }))
-        })
+        .filter(|player| player.team_pos != Position::Gk && playing_after_first_pass(player))
         .count();
 
-    if playing_outfield_count < 10 {
+    if playing_outfield_count < 10 && minimum_position_requirements_met {
         // collect candidate IDs first so we don't borrow `subs` inside iterator closures
         let benched_candidates: Vec<u32> = players
             .iter()
@@ -567,6 +582,24 @@ mod tests {
         assert_eq!(team(&table, "Team 02").players.len(), 14);
         assert!(!team(&table, "Team 02").players.iter().any(|p| p.id == 350));
         assert_eq!(team(&table, "Team 01").players.len(), 15);
+    }
+
+    #[tokio::test]
+    async fn only_two_defenders_do_not_substitute_ndiaye_for_gvardiol() {
+        let endpoints = load_endpoints("2027-01-01-only-2-defenders-no-sub").await;
+        let table = build_league_table(&endpoints);
+        let players = &team(&table, "Team 01").players;
+        let ndiaye = players
+            .iter()
+            .find(|player| player.display_name == "Ndiaye")
+            .unwrap();
+        let gvardiol = players
+            .iter()
+            .find(|player| player.display_name == "Gvardiol")
+            .unwrap();
+
+        assert_eq!(ndiaye.play_status, PlayStatus::Benched);
+        assert_eq!(gvardiol.play_status, PlayStatus::Playing);
     }
 
     #[tokio::test]

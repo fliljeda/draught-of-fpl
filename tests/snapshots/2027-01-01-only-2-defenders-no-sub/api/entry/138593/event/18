@@ -1,0 +1,117 @@
+{
+  "picks": [
+    {
+      "element": 226,
+      "position": 1,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 387,
+      "position": 2,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 498,
+      "position": 3,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 499,
+      "position": 4,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 471,
+      "position": 5,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 426,
+      "position": 6,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 480,
+      "position": 7,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 13,
+      "position": 8,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 399,
+      "position": 9,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 379,
+      "position": 10,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 25,
+      "position": 11,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 198,
+      "position": 12,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 380,
+      "position": 13,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 428,
+      "position": 14,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    },
+    {
+      "element": 200,
+      "position": 15,
+      "is_captain": false,
+      "is_vice_captain": false,
+      "multiplier": 1
+    }
+  ],
+  "entry_history": {},
+  "subs": [
+    {
+      "element_in": 471,
+      "element_out": 428,
+      "event": 18
+    }
+  ]
+}
